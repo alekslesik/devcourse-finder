@@ -31,7 +31,7 @@ test('production routes: server HTML, unpublished 404, comparison URL, sitemap a
  for(const slug of ['missing','archived'])assert.equal((await fetch(origin+'/courses/'+slug)).status,404);
  const compare=await fetch(origin+'/compare?offers='+result.offer.id+',removed');const comparison=await compare.text();assert.equal(compare.status,200);assert.match(comparison,/Предложение недоступно/);assert.match(comparison,/noindex/);
  // Crawler responses must contain complete metadata in the initial HTML head.
- const expected=[['/','DevCourseFinder — найди свой курс программирования'],['/courses?language=go','Каталог курсов для разработчиков — DevCourseFinder'],['/about','О сервисе — DevCourseFinder'],['/compare?offers='+result.offer.id,'Сравнение тарифов — DevCourseFinder'],['/courses/'+course.slug,course.title+' — DevCourseFinder']];
+ const expected=[['/','DevCourseFinder — найди свой курс программирования'],['/courses?language=go','Каталог курсов для разработчиков — DevCourseFinder'],['/ai','AI — DevCourseFinder'],['/devops','DevOps — DevCourseFinder'],['/about','О сервисе — DevCourseFinder'],['/compare?offers='+result.offer.id,'Сравнение тарифов — DevCourseFinder'],['/courses/'+course.slug,course.title+' — DevCourseFinder']];
  const meta=(head,name)=>{
   const tag=head.match(new RegExp('<meta (?:property|name)="'+name+'" content="([^\"]*)"'));
   assert.ok(tag,`Missing ${name} in the HTML head`);
@@ -73,7 +73,7 @@ test('production routes: server HTML, unpublished 404, comparison URL, sitemap a
  const sitemapResponse=await fetch(origin+'/sitemap.xml');assert.equal(sitemapResponse.status,200);
  const sitemap=await sitemapResponse.text();
  const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
- assert.deepEqual(urls,['https://courses.example/','https://courses.example/about','https://courses.example/courses/published-course']);
+ assert.deepEqual(urls,['https://courses.example/','https://courses.example/ai','https://courses.example/devops','https://courses.example/about','https://courses.example/courses/published-course']);
  const robots=await fetch(origin+'/robots.txt');assert.equal(robots.status,200);assert.match(robots.headers.get('content-type'),/text\/plain/);
  const rules=await robots.text();assert.match(rules,/User-Agent: \*/i);assert.match(rules,/Allow: \//);assert.match(rules,/Sitemap: https:\/\/courses\.example\/sitemap\.xml/);assert.doesNotMatch(rules,/Disallow: \/courses/);
  const catalogHTML=await (await fetch(origin+'/courses')).text();assert.match(catalogHTML,/<meta name="robots" content="noindex, follow"/);

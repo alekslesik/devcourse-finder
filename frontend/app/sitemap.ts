@@ -8,6 +8,8 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  // /courses is a noindex copy of the interactive home catalog.
  const entries:MetadataRoute.Sitemap=[
   {url:new URL('/',siteOrigin).href},
+  {url:new URL('/ai',siteOrigin).href},
+  {url:new URL('/devops',siteOrigin).href},
   {url:new URL('/about',siteOrigin).href},
  ];
  const seen=new Set<string>();

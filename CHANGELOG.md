@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.50.0] - 2026-12-12
+
+- Add AI and DevOps learning sections, including vibe coding under AI.
+
 ## [0.49.0] - 2026-11-20
 
 - Support operator-configured domain mailbox SMTP with verified TLS, private account preparation, and rollback-safe backup email setup.
