@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.50.3] - 2026-12-13
+
+- Show AI and DevOps glass icons alongside the four language tiles on the home and catalog pages.
+
 ## [0.50.2] - 2026-12-13
 
 - Retire two legacy FVDS workflows, combine AI verification with enrichment, publish versioned main commits and allow longer production backups on the current host.
