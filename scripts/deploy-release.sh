@@ -90,7 +90,14 @@ else
     # Bound output on the backup filesystem, leaving room for normal writes.
     free_kib=$(df -Pk "$base/backups" | awk 'NR==2 {print $4}')
     [[ $free_kib =~ ^[0-9]+$ && $free_kib -gt 3145728 ]] || {
-      echo 'Physical backup needs at least 3 GiB free.' >&2; exit 1;
+      echo 'Physical backup needs more than 3 GiB free. No services have changed.' >&2
+      # Report aggregate sizes only. No file names, container details or logs.
+      df -hP "$base/backups" | awk 'NR==2 {print "Backup filesystem: total=" $2, "used=" $3, "free=" $4}'
+      for dir in backups releases incoming; do
+        timeout 30 du -sh "$base/$dir" | awk -v name="$dir" '{print name, $1}' || true
+      done
+      timeout 60 docker system df || true
+      exit 1
     }
     echo '[STEP] Streaming a PostgreSQL 17 cluster backup with WAL'
     (

@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.51.2] - 2026-12-13
+
+- Report aggregate deployment storage and Docker usage when the physical backup disk check fails.
+
 ## [0.51.1] - 2026-12-13
 
 - Enable full deployment of AI and DevOps catalog search with a PostgreSQL 17 physical backup option for large import histories.
