@@ -8,11 +8,11 @@ for(const width of [390,1440])test(`hero language shortcuts lead to route filter
  await expect(page.getByRole('complementary',{name:'Ваш маршрут'})).toBeVisible();
  await expect(page.getByRole('button',{name:/^(Скрыть фильтры|Фильтры)/})).toHaveCount(0);
  await expect(page.getByRole('link',{name:'Посмотреть программы'})).toHaveCount(0);
- await page.getByRole('group',{name:'Выберите язык разработки'}).getByRole('button',{name:'Python',exact:true}).click();
+ await page.getByRole('group',{name:'Выберите язык или направление'}).getByRole('button',{name:'Python',exact:true}).click();
  expect(new URL(page.url()).searchParams.has('language')).toBe(false);
  await expect(page.getByRole('radio',{name:'Python',exact:true})).toBeChecked();
  await expect.poll(()=>page.locator('#catalog-filters').evaluate(node=>Math.round(node.getBoundingClientRect().top))).toBe(24);
- await expect(page.getByRole('group',{name:'Выберите язык разработки'}).getByRole('button',{name:'Python',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('group',{name:'Выберите язык или направление'}).getByRole('button',{name:'Python',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(page.locator('.results')).toHaveAttribute('aria-busy','false');
  await page.getByRole('button',{name:'Найти обучение'}).click();
  await expect(page).toHaveURL(/language=python/);

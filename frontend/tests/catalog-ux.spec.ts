@@ -6,7 +6,7 @@ test('hero and form edit a draft; removing a chip preserves unrelated edits',asy
  await page.goto('/courses?language=go&goal=try');
  await expect(page.locator('.card')).toHaveCount(1);
  await page.getByLabel('До, ₽',{exact:true}).fill('30000');
- await page.getByRole('group',{name:'Выберите язык разработки'}).getByRole('button',{name:'Python',exact:true}).click();
+ await page.getByRole('group',{name:'Выберите язык или направление'}).getByRole('button',{name:'Python',exact:true}).click();
  await expect(page.getByRole('radio',{name:'Python',exact:true})).toBeChecked();
  expect(new URL(page.url()).searchParams.get('language')).toBe('go');
 
@@ -112,6 +112,11 @@ for(const width of [390,1440])test(`fixed demo baseline stays within the layout 
  await test.info().attach('catalog-layout.json',{body:JSON.stringify({width,height:900,firstCardY:first}),contentType:'application/json'});
  console.log('Catalog layout:',JSON.stringify({width,firstCardY:first}));
  expect(first).toBeLessThan(width===390?1800:1400);
+ for(const topic of ['AI','DevOps']) {
+  const tile=page.locator('.languageScene').getByRole('link',{name:topic,exact:true});
+  await expect(tile).toHaveAttribute('href','/'+topic.toLowerCase());
+  await expect(tile.locator('img')).toBeVisible();
+ }
  const scene=(await page.locator('.languageScene').boundingBox())!;
  const filters=(await page.locator('#catalog-filters').boundingBox())!;
  if(width===390){
