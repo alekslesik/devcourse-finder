@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.50.2] - 2026-12-13
+
+- Retire two legacy FVDS workflows, combine AI verification with enrichment, publish versioned main commits and allow longer production backups on the current host.
+
 ## [0.50.1] - 2026-12-13
 
 - Include the AI and DevOps sections with editorial outlines verified against Stepik for eight courses.

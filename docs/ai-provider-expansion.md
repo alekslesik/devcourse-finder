@@ -331,8 +331,8 @@ failed acceptance, not an enriched course. The JSON report records model, token
 usage, document scopes, verified claims, publication result and protected-field
 digests. Unknown or unsupported targets fail before model requests.
 
-Use **Verify AI enrichment** in GitHub Actions on `main`, after deploying this
-release. Supply 1–4 course IDs, comma-separated. The default sample is
+Use **Enrich catalog AI** with `mode=verify` in GitHub Actions on `main`, after deploying this
+release. Supply 1–4 course IDs, comma-separated. An example selection is
 `netology-go,skillfactory-python-developer,hexlet-java,hexlet-java-free`.
 This is a paid, bounded acceptance check; it stops at the first failed course,
 uses only already-deployed images/keys, respects the host deployment lock and

@@ -516,7 +516,7 @@ The separately scheduled `catalog-ai` service runs on **every day at 21:00 Europ
 
 
 For a bounded real-model acceptance check of selected published courses, run the
-**Verify AI enrichment** GitHub workflow on main after deployment. Supply one to
+**Enrich catalog AI** GitHub workflow in `verify` mode on main after deployment. Supply one to
 four comma-separated course IDs. It uses the existing shared budget and deployed
 keys, reports source/extraction/review/publication evidence, and stops on the
 first failure. It does not run a general catalog backfill. See

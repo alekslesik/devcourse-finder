@@ -32,7 +32,7 @@ jobs:
       - name: Run collection on the currently deployed release
         env:
           SSHPASS: ${{ secrets.VDS_PASS }}
-          VDS_HOST: ${{ vars.VDS_HOST || '83.220.174.166' }}
+          VDS_HOST: ${{ vars.VDS_HOST || '82.40.38.106' }}
           VDS_USER: ${{ vars.VDS_USER || 'root' }}
           RECHECK_ADAPTER: ${{ inputs.recheck_adapter }}
           RECHECK_ID: ${{ inputs.recheck_id }}
