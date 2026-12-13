@@ -19,6 +19,43 @@ class DeploymentPolicyTests(unittest.TestCase):
         # script would not fix old immutable tags: the SSH launcher must set it.
         self.assertIn('"$target" "env COMPOSE_REMOVE_ORPHANS=1 bash -s --', workflow)
 
+    def test_frontend_only_checks_runtime_files_and_limits_compose(self):
+        script = (ROOT / "scripts/deploy-release.sh").read_text()
+        start = script.index('if [[ ${4:-} == frontend-only ]]')
+        block = script[start:script.index('timeout --kill-after=2s', start)]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = pathlib.Path(tmp)
+            for name in ("old", "new"):
+                root = base / name
+                root.mkdir()
+                for path in ("backend", "data"):
+                    (root / path).mkdir()
+                for path in ("compose.yaml", "compose.production.yaml", "compose.account-actions.yaml", ".release-commit"):
+                    (root / path).touch()
+            (base / "current").symlink_to(base / "old")
+            setup = """
+set -eu
+base=$PWD
+previous=$base/old
+release=$base/new
+tag=test
+compose=(record_command)
+record_command() { echo "$COMPOSE_REMOVE_ORPHANS $*"; }
+"""
+            def run():
+                return subprocess.run(["bash", "-c", setup + block, "deploy", "a", "b", "c", "frontend-only"],
+                                      cwd=tmp, capture_output=True, text=True)
+            result = run()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines()[-1], "0 up --no-deps --build -d --wait --wait-timeout 180 frontend")
+            for path in ("backend/change", "data/change", "compose.yaml", "compose.production.yaml", "compose.account-actions.yaml"):
+                changed = base / "new" / path
+                changed.write_text("changed")
+                result = run()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn(" up ", result.stdout)
+                changed.write_text("") if changed.suffix == ".yaml" else changed.unlink()
+
     @unittest.skipUnless(os.environ.get("RUN_DOCKER_DEPLOY_TESTS") == "1", "requires isolated Docker fixtures")
     def test_legacy_command_removes_worker_and_preserves_application_volume(self):
         project = "devcourse-rollback-test-" + uuid.uuid4().hex[:12]

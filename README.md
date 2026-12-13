@@ -102,7 +102,11 @@ To deploy from the GitHub UI:
 1. Open **Actions → Deploy release → Run workflow**.
 2. Keep the workflow branch set to **main** and enter a published tag such as
    `v0.1.0` in **version**.
-3. Click **Run workflow** and inspect the deployment job and its summary.
+3. For UI-only releases starting with v0.50.4, select **frontend_only** to
+   rebuild just the frontend without database backups, migrations or dependent
+   service restarts. This mode requires matching backend, data and production
+   Compose files on the server. Leave unchecked for a full deployment.
+4. Click **Run workflow** and inspect the deployment job and its summary.
 
 The deploy workflow has only a `workflow_dispatch` trigger. It never deploys on
 main pushes, PR merges, tags, or release publication. It verifies that the

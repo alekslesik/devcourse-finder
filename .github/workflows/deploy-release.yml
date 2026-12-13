@@ -9,6 +9,11 @@ on:
         required: true
         type: string
 
+      frontend_only:
+        description: Update only the frontend when backend, data and Compose files match production
+        type: boolean
+        default: false
+
       target_host:
         description: Optional explicit VDS host; its SSH key must already be pinned
         required: false
@@ -54,6 +59,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y sshpass
       - name: Upload and deploy the selected release
         env:
+          FRONTEND_ONLY: ${{ inputs.frontend_only }}
           SSHPASS: ${{ secrets.VDS_PASS }}
           VDS_HOST: ${{ inputs.target_host || vars.VDS_HOST || '82.40.38.106' }}
           VDS_USER: ${{ vars.VDS_USER || 'root' }}
@@ -73,5 +79,9 @@ jobs:
           archive="/srv/devcourse-finder/incoming/$TAG-$SHA.tar"
           sshpass -e ssh -T "${options[@]}" "$target" 'install -d -m 0700 /srv/devcourse-finder/incoming'
           sshpass -e scp "${options[@]}" "$RUNNER_TEMP/release.tar" "$target:$archive"
-          sshpass -e ssh -T "${options[@]}" "$target" "env COMPOSE_REMOVE_ORPHANS=1 bash -s -- '$TAG' '$SHA' '$DIGEST'" < "$RUNNER_TEMP/deploy-release.sh"
+          if [[ "$FRONTEND_ONLY" == true ]]; then
+            sshpass -e ssh -T "${options[@]}" "$target" "env COMPOSE_REMOVE_ORPHANS=0 bash -s -- '$TAG' '$SHA' '$DIGEST' frontend-only" < "$RUNNER_TEMP/deploy-release.sh"
+          else
+            sshpass -e ssh -T "${options[@]}" "$target" "env COMPOSE_REMOVE_ORPHANS=1 bash -s -- '$TAG' '$SHA' '$DIGEST'" < "$RUNNER_TEMP/deploy-release.sh"
+          fi
           printf '### Deployed release\n\n- Version: `%s`\n- Commit: `%s`\n' "$TAG" "$SHA" >> "$GITHUB_STEP_SUMMARY"
