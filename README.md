@@ -106,7 +106,23 @@ To deploy from the GitHub UI:
    rebuild just the frontend without database backups, migrations or dependent
    service restarts. This mode requires matching backend, data and production
    Compose files on the server. Leave unchecked for a full deployment.
-4. Click **Run workflow** and inspect the deployment job and its summary.
+4. For full deployment on PostgreSQL 17 starting with v0.51.1, optionally
+   select **physical_backup** when logical export of large JSON records fails.
+   The default remains pg_dump. The two optional modes are mutually exclusive.
+5. Click **Run workflow** and inspect the deployment job and its summary.
+
+Physical mode streams the entire cluster with WAL into a private
+`backups/before-*.pg17.tar.gz` file. Keep this archive protected like the
+database, including roles and credentials. It requires the standard single
+data directory, local replication permission, retained WAL and adequate disk
+space. The deploy checks archive readability, control file, WAL, backup label
+and manifest before starting services. A failed backup stops deployment.
+
+For recovery, extract the archive as the database owner into a new empty,
+private directory on an isolated compatible PostgreSQL 17 system. Run
+`pg_verifybackup` on that directory before starting the isolated instance.
+Check readiness and application data before considering a separate cutover.
+Do not feed the physical archive to pg_restore or extract over the live volume.
 
 The deploy workflow has only a `workflow_dispatch` trigger. It never deploys on
 main pushes, PR merges, tags, or release publication. It verifies that the

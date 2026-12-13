@@ -14,6 +14,11 @@ on:
         type: boolean
         default: false
 
+      physical_backup:
+        description: Use a full PostgreSQL 17 physical backup instead of pg_dump (v0.51.1 or later)
+        type: boolean
+        default: false
+
       target_host:
         description: Optional explicit VDS host; its SSH key must already be pinned
         required: false
@@ -59,6 +64,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y sshpass
       - name: Upload and deploy the selected release
         env:
+          PHYSICAL_BACKUP: ${{ inputs.physical_backup }}
           FRONTEND_ONLY: ${{ inputs.frontend_only }}
           SSHPASS: ${{ secrets.VDS_PASS }}
           VDS_HOST: ${{ inputs.target_host || vars.VDS_HOST || '82.40.38.106' }}
@@ -68,6 +74,7 @@ jobs:
           DIGEST: ${{ steps.release.outputs.digest }}
         run: |
           set -euo pipefail
+          [[ "$FRONTEND_ONLY" != true || "$PHYSICAL_BACKUP" != true ]] || exit 1
           test -n "$SSHPASS" || { echo 'Add the VDS_PASS Actions secret before deploying.' >&2; exit 1; }
           [[ "$VDS_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
           [[ "$VDS_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
@@ -81,6 +88,8 @@ jobs:
           sshpass -e scp "${options[@]}" "$RUNNER_TEMP/release.tar" "$target:$archive"
           if [[ "$FRONTEND_ONLY" == true ]]; then
             sshpass -e ssh -T "${options[@]}" "$target" "env COMPOSE_REMOVE_ORPHANS=0 bash -s -- '$TAG' '$SHA' '$DIGEST' frontend-only" < "$RUNNER_TEMP/deploy-release.sh"
+          elif [[ "$PHYSICAL_BACKUP" == true ]]; then
+            sshpass -e ssh -T "${options[@]}" "$target" "env COMPOSE_REMOVE_ORPHANS=1 bash -s -- '$TAG' '$SHA' '$DIGEST' physical-backup" < "$RUNNER_TEMP/deploy-release.sh"
           else
             sshpass -e ssh -T "${options[@]}" "$target" "env COMPOSE_REMOVE_ORPHANS=1 bash -s -- '$TAG' '$SHA' '$DIGEST'" < "$RUNNER_TEMP/deploy-release.sh"
           fi
