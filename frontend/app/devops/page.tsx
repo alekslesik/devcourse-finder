@@ -1,3 +1,4 @@
+import CourseOutline from '../course-outline';
 import {socialMetadata} from '../../lib/social-metadata';
 
 const description = 'Упакуйте приложение в контейнер, затем разверните его в кластере.';
@@ -10,9 +11,9 @@ export default function DevOps() {
     <h2>Docker</h2>
     <p>Соберите образ приложения, запустите контейнер локально и настройте хранение данных между запусками.</p>
     <ul>
-      <li><a href="/courses/stepik-294599">Docker для Python-проекта: простыми словами, шаг за шагом</a></li>
-      <li><a href="/courses/stepik-295285">Старт в бэкенде на Python: FastAPI, SQLAlchemy и Docker</a></li>
-      <li><a href="/courses/stepik-183363">Добрый, добрый Django + Docker с Сергеем Балакиревым</a></li>
+      <li><a href="/courses/stepik-294599">Docker для Python-проекта: простыми словами, шаг за шагом</a><CourseOutline id="stepik-294599"/></li>
+      <li><a href="/courses/stepik-295285">Старт в бэкенде на Python: FastAPI, SQLAlchemy и Docker</a><CourseOutline id="stepik-295285"/></li>
+      <li><a href="/courses/stepik-183363">Добрый, добрый Django + Docker с Сергеем Балакиревым</a><CourseOutline id="stepik-183363"/></li>
     </ul>
     <a href="https://docs.docker.com/get-started/workshop/">Практикум Docker на английском</a>
     <h2>Kubernetes</h2>

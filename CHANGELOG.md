@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.50.1] - 2026-12-13
+
+- Include the AI and DevOps sections with editorial outlines verified against Stepik for eight courses.
+
 ## [0.50.0] - 2026-12-12
 
 - Add AI and DevOps learning sections, including vibe coding under AI.

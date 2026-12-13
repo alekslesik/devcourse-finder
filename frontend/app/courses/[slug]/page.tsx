@@ -1,3 +1,4 @@
+import CourseOutline from '../../course-outline';
 import type {Metadata} from 'next';
 import CoursePassport from '../../course-passport';
 import {socialMetadata} from '../../../lib/social-metadata';
@@ -17,5 +18,5 @@ export default async function CoursePage({params,searchParams}:Props){
  const c=d.course;
  const summary={title:c.title,provider:c.provider,language:c.language,summary:c.summary,audience:c.audience,profile:c.profile,recommendations:c.recommendations,topics:c.topics,source:c.source,checked_at:c.checked_at,demo:c.demo};
  const offers=d.offers.map(({offer,effective_price})=>({offer,effective_price}));
- return <main className="document coursePage"><ActivityEvent kind="view" courseId={d.course.id} language={d.course.language}/><CoursePassport course={summary} offers={offers} initialOfferId={initialOfferId}/></main>;
+ return <main className="document coursePage"><ActivityEvent kind="view" courseId={d.course.id} language={d.course.language}/><CoursePassport course={summary} offers={offers} initialOfferId={initialOfferId}/><CourseOutline id={c.id}/></main>;
 }
