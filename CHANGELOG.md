@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.51.1] - 2026-12-13
+
+- Enable full deployment of AI and DevOps catalog search with a PostgreSQL 17 physical backup option for large import histories.
+
 ## [0.51.0] - 2026-12-13
 
 - Integrate AI, vibe coding and DevOps with catalog filters, price comparison, recommendations and provider discovery. Support current Stepik public course responses and maximum course duration.

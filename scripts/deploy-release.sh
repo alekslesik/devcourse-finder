@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Invoked over SSH by the manual Deploy release workflow.
 set -Eeuo pipefail
-[[ $EUID -eq 0 && ( $# -eq 3 || ( $# -eq 4 && ${4:-} == frontend-only ) ) ]] || { echo 'Usage (root): deploy-release.sh TAG SHA ARCHIVE_SHA256 [frontend-only]' >&2; exit 1; }
+[[ $EUID -eq 0 && ( $# -eq 3 || ( $# -eq 4 && ${4:-} =~ ^(frontend-only|physical-backup)$ ) ) ]] || { echo 'Usage (root): deploy-release.sh TAG SHA ARCHIVE_SHA256 [frontend-only|physical-backup]' >&2; exit 1; }
 tag=$1
 sha=$2
 digest=$3
@@ -84,10 +84,36 @@ if [[ ${4:-} == frontend-only ]]; then
 else
   echo '[STEP] Backing up the existing database before migrations'
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
-  backup="$base/backups/before-$tag-$stamp-$$.dump"
-  partial="$backup.partial"
-  timeout --kill-after=5s 1800 "${old_compose[@]}" exec --interactive=false -T db sh -c \
-    'PGCONNECT_TIMEOUT=5 pg_dump --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --format=custom --compress=1' </dev/null > "$partial"
+  if [[ ${4:-} == physical-backup ]]; then
+    backup="$base/backups/before-$tag-$stamp-$$.pg17.tar.gz"
+    partial="$backup.partial"
+    # Bound output on the backup filesystem, leaving room for normal writes.
+    free_kib=$(df -Pk "$base/backups" | awk 'NR==2 {print $4}')
+    [[ $free_kib =~ ^[0-9]+$ && $free_kib -gt 3145728 ]] || {
+      echo 'Physical backup needs at least 3 GiB free.' >&2; exit 1;
+    }
+    echo '[STEP] Streaming a PostgreSQL 17 cluster backup with WAL'
+    (
+      ulimit -f "$((free_kib - 2097152))"
+      timeout --kill-after=5s 1800 "${old_compose[@]}" exec --interactive=false -T db sh -ec '
+        test "$(cat "$PGDATA/PG_VERSION")" = 17
+        export PGCONNECT_TIMEOUT=5 PGPASSWORD="$POSTGRES_PASSWORD"
+        exec pg_basebackup -U "$POSTGRES_USER" --no-password -D - -Ft -X fetch -Z gzip:1 -c fast
+      ' </dev/null > "$partial"
+    )
+    tar -tzf "$partial" | awk '
+      /^backup_label$/ {label=1}
+      /^backup_manifest$/ {manifest=1}
+      /^global\/pg_control$/ {control=1}
+      /^PG_VERSION$/ {version=1}
+      /^pg_wal\/[A-F0-9]+$/ && length($0)==31 {wal=1}
+      END {exit !(label && manifest && control && version && wal)}'
+  else
+    backup="$base/backups/before-$tag-$stamp-$$.dump"
+    partial="$backup.partial"
+    timeout --kill-after=5s 1800 "${old_compose[@]}" exec --interactive=false -T db sh -c \
+      'PGCONNECT_TIMEOUT=5 pg_dump --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --format=custom --compress=1' </dev/null > "$partial"
+  fi
   test -s "$partial"
   mv "$partial" "$backup"
   partial=''

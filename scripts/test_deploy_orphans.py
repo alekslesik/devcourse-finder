@@ -96,5 +96,45 @@ record_command() { echo "$COMPOSE_REMOVE_ORPHANS $*"; }
                 run(prefix + ["-f", str(new_file), "down", "--volumes", "--remove-orphans"])
 
 
+class PhysicalBackupTests(unittest.TestCase):
+    def test_requires_wal_and_complete_archive_before_start(self):
+        import io
+        import tarfile
+        script = (ROOT / 'scripts/deploy-release.sh').read_text()
+        start = script.index('  if [[ ${4:-} == physical-backup')
+        block = script[start:script.index('  echo "[STEP] Building', start)]
+        setup = """
+set -euo pipefail
+base=$PWD
+tag=test
+stamp=test
+old_compose=(fake-compose)
+df() { printf 'header\\nfs 6000000 1000000 5000000\\n'; }
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / 'backups').mkdir()
+            stub = root / 'fake-compose'
+            stub.write_text('#!/bin/sh\ncat fixture.tar.gz\n')
+            stub.chmod(0o700)
+            source = root / 'fixture.tar.gz'
+            for case in ('no-wal', 'truncated', 'complete'):
+                with tarfile.open(source, 'w:gz') as archive:
+                    names = ['backup_label', 'backup_manifest', 'PG_VERSION', 'global/pg_control']
+                    if case != 'no-wal':
+                        names.append('pg_wal/' + '0' * 24)
+                    for name in names:
+                        entry = tarfile.TarInfo(name)
+                        entry.size = 2
+                        archive.addfile(entry, io.BytesIO(b'17'))
+                if case == 'truncated':
+                    source.write_bytes(source.read_bytes()[:-12])
+                result = subprocess.run(['bash', '-c', setup + block, 'deploy', 'a', 'b', 'c', 'physical-backup'],
+                                        cwd=tmp, capture_output=True, text=True,
+                                        env=dict(os.environ, PATH=tmp + ':' + os.environ['PATH']))
+                self.assertEqual(result.returncode == 0, case == 'complete', result.stderr)
+                self.assertEqual(len(list((root / 'backups').glob('*.tar.gz'))), int(case == 'complete'))
+
+
 if __name__ == "__main__":
     unittest.main()
