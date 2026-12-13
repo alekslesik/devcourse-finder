@@ -66,7 +66,7 @@ func aiFetchDocuments(ctx context.Context, db *store.DB, client *http.Client, co
 			return c, nil, ErrAI
 		}
 		remote := payload.Courses[0]
-		if strconv.Itoa(remote.ID) != c.ExternalID || remote.Active == nil || !*remote.Active || remote.Enabled == nil || !*remote.Enabled || remote.Archived == nil || *remote.Archived || !remote.visible(time.Now()) || remote.ContentLanguage != "ru" || courseLanguage(remote.Title, remote.Summary) != course.Language {
+		if strconv.Itoa(remote.ID) != c.ExternalID || remote.Active == nil || !*remote.Active || remote.Enabled == nil || !*remote.Enabled || remote.Archived == nil || *remote.Archived || !remote.visible(time.Now()) || (remote.Censored == nil && !remote.enrollmentConfirmed()) || remote.ContentLanguage != "ru" || courseLanguage(remote.Title, remote.Summary) != course.Language {
 			return c, nil, ErrAI
 		}
 		text := "Название: " + remote.Title + "\nОписание: " + aiPublicText(remote.Summary) + "\nТребования: " + aiPublicText(remote.Requirements) + "\nАудитория: " + aiPublicText(remote.TargetAudience) + "\nНагрузка: " + aiPublicText(remote.Workload) + "\nПрограмма: " + aiPublicText(remote.Description)

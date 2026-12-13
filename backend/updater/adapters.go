@@ -84,7 +84,7 @@ type stepikCourse struct {
 }
 
 // Current anonymous Stepik payloads omit is_censored. Require independent
-// identity, publication and open enrollment evidence for that format.
+// identity and publication evidence before checking enrollment separately.
 func (c stepikCourse) visible(now time.Time) bool {
 	if c.Public == nil || !*c.Public {
 		return false
@@ -92,10 +92,14 @@ func (c stepikCourse) visible(now time.Time) bool {
 	if c.Censored != nil {
 		return !*c.Censored
 	}
-	enroll := c.Actions["can_be_enrolled"].Enabled
 	return c.CanonicalURL == "https://stepik.org/course/"+strconv.Itoa(c.ID)+"/" &&
 		c.PublishedAt != nil && !c.PublishedAt.IsZero() && !c.PublishedAt.After(now) &&
-		enroll != nil && *enroll && c.ContentLanguage == "ru" && c.Lessons >= 3 && c.Units >= 3
+		c.ContentLanguage == "ru" && c.Lessons >= 3 && c.Units >= 3
+}
+
+func (c stepikCourse) enrollmentConfirmed() bool {
+	enabled := c.Actions["can_be_enrolled"].Enabled
+	return enabled != nil && *enabled
 }
 
 func normalizeTitle(s string) string {
@@ -120,8 +124,11 @@ func parseStepik(data []byte, s Source, now time.Time) (Observation, error) {
 		return Observation{}, rejection("private_or_censored_course")
 	}
 
-	if *c.Archived {
+	if *c.Archived || (c.Censored == nil && c.EnrollmentEnd != nil && !now.Before(*c.EnrollmentEnd)) {
 		return Observation{Enrollment: "closed"}, nil
+	}
+	if c.Censored == nil && !c.enrollmentConfirmed() {
+		return Observation{}, rejection("unverified_enrollment")
 	}
 	if !*c.Active || !*c.Enabled {
 		return Observation{}, rejection("inactive_course")
@@ -151,7 +158,7 @@ func parseStepik(data []byte, s Source, now time.Time) (Observation, error) {
 		o.Enrollment = "closed"
 	} else if c.EnrollmentBegin != nil && now.Before(*c.EnrollmentBegin) {
 		o.Enrollment = "closed"
-	} else if available, ok := c.Actions["can_be_enrolled"]; ok && available.Enabled != nil && *available.Enabled {
+	} else if c.enrollmentConfirmed() {
 		o.Enrollment = "open"
 		if c.SelfPaced != nil && *c.SelfPaced && c.EnrollmentBegin == nil && c.EnrollmentEnd == nil {
 			o.Enrollment = "continuous"

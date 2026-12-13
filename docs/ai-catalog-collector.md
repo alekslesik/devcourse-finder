@@ -365,4 +365,4 @@ The courses endpoint accepts an optional `track` of `ai`, `vibe-coding` (a subse
 
 The optional `max_months` filter accepts 1–120 months. The maximum documented duration must fit the limit on the same offer as the other conditions. A month is 365.25 / 12 days for comparisons with days or weeks. Unknown durations do not pass this filter.
 
-When public Stepik responses omit `is_censored`, both collection and enrichment require a matching canonical course URL, a publication timestamp in the past, explicit enrollment availability and at least three lessons and three units in Russian, in addition to the public and active course checks. An explicit censorship flag still excludes the course.
+When public Stepik responses omit `is_censored`, both collection and enrichment require a matching canonical course URL, a publication timestamp in the past, explicit enrollment availability and at least three lessons and three units in Russian, in addition to the public and active course checks. An explicit archive flag or elapsed enrollment deadline can mark a previously published offer closed without open enrollment. An explicit censorship flag still excludes the course.

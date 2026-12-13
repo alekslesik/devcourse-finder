@@ -242,4 +242,16 @@ func TestStepikCurrentPublicCourse(t *testing.T) {
 		}
 		c[k] = old
 	}
+
+	c["actions"] = map[string]any{"can_be_enrolled": map[string]any{"enabled": false}}
+	delete(c, "is_censored")
+	for key, value := range map[string]any{"is_archived": true, "enrollment_end_date": "2025-03-01T00:00:00Z"} {
+		old := c[key]
+		c[key] = value
+		_, obs, err := collectCandidateRecord(stepikJSON(c), candidate, time.Now())
+		if err != nil || obs.Enrollment != "closed" || obs.Price != nil {
+			t.Fatalf("%s: %+v %v", key, obs, err)
+		}
+		c[key] = old
+	}
 }
