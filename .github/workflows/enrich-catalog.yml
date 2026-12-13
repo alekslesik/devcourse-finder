@@ -44,7 +44,7 @@ jobs:
       - name: Enrich the currently deployed catalog
         env:
           SSHPASS: ${{ secrets.VDS_PASS }}
-          VDS_HOST: ${{ vars.VDS_HOST || '83.220.174.166' }}
+          VDS_HOST: ${{ vars.VDS_HOST || '82.40.38.106' }}
           VDS_USER: ${{ vars.VDS_USER || 'root' }}
           MODE: ${{ inputs.mode }}
           DAILY_LIMIT: ${{ inputs.daily_request_limit }}

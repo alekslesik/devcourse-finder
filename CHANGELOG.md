@@ -6,6 +6,7 @@ Merged pull requests receive the matching Git tag and GitHub Release.
 ## [0.50.0] - 2026-12-12
 
 - Add AI and DevOps learning sections, including vibe coding under AI.
+- Link eight catalog courses and use the pinned production server as the default for manual enrichment.
 
 ## [0.49.0] - 2026-11-20
 
