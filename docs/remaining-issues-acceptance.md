@@ -46,15 +46,8 @@ The sanitized result is committed in `public-endpoint-evidence-2026-10-15.json`.
 `setup-https.sh` now resolves the active immutable release and shared production
 environment instead of obsolete Compose files in the base directory. It uses the
 existing deployment lock and keeps the existing managed-site/conflict protections.
-The explicit `Configure production HTTPS` workflow uses the existing pinned SSH
-key, refuses unmanaged conflicting sites, installs trusted TLS and tests Certbot
-renewal. It does not deploy or change application/catalog secrets.
-
-After merge/release/deployment, dispatch this workflow and verify its result.
-`scripts/check-public-https.py` independently requires trusted TLS on home,
-catalog, live course details, about, API and sitemap; exact permanent HTTP redirects
-preserving query/path; and matching canonical/sitemap/social-image origins.
-A failed setup or check must be reported and #124 remains open until it passes.
+The former HTTPS setup and evidence workflows targeted the retired FVDS host.
+For the current production certificate, see [TLS monitoring](tls-monitoring.md).
 
 ## #98 / #91 — browser evidence and limits
 

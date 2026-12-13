@@ -1,31 +1,30 @@
 name: Release
 
 on:
-  pull_request_target:
-    types: [closed]
+  push:
     branches: [main]
+    paths: [VERSION]
 
 permissions:
   contents: write
 
 concurrency:
-  group: release-pr-${{ github.event.pull_request.number }}
+  group: release-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
   release:
-    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
       # Only trusted merged code is checked out, never an unmerged PR head.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - name: Create version tag and release
         env:
           GH_TOKEN: ${{ github.token }}
-          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          MERGE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           python3 scripts/release.py check

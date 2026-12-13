@@ -1,13 +1,13 @@
 name: Enrich catalog AI
-run-name: AI catalog ${{ inputs.mode }} (daily cap ${{ inputs.daily_request_limit }})
+run-name: AI catalog ${{ inputs.mode }}
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Enrich due published courses using paid AI, or inspect status only
+        description: Paid AI modes are enrich and verify. Read-only modes are sources and status.
         type: choice
-        options: [enrich, status, sources]
+        options: [enrich, status, sources, verify]
         default: enrich
       daily_request_limit:
         description: Temporary shared UTC-day request cap; normally two requests per course
@@ -19,7 +19,7 @@ on:
         type: string
         default: '10'
       course_ids:
-        description: Optional 1-8 comma-separated course IDs; required for sources; enrich runs one selected batch
+        description: Comma-separated IDs. Required for verify (1-4, deployed daily cap) and sources (1-8). Optional for enrich (1-8).
         type: string
         default: ''
 
@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   enrich:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.mode != 'verify'
     runs-on: ubuntu-latest
     timeout-minutes: 110
     environment: production
@@ -69,3 +69,49 @@ jobs:
         run: |
           touch "$RUNNER_TEMP/ai-enrichment.log"
           python3 scripts/enrich-catalog.py --summary "$RUNNER_TEMP/ai-enrichment.log" "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'verify'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y sshpass
+      - name: Verify only the selected deployed courses
+        env:
+          SSHPASS: ${{ secrets.VDS_PASS }}
+          VDS_HOST: ${{ vars.VDS_HOST || '82.40.38.106' }}
+          VDS_USER: ${{ vars.VDS_USER || 'root' }}
+          COURSE_IDS: ${{ inputs.course_ids }}
+        run: |
+          set -euo pipefail
+          test -n "$SSHPASS"
+          [[ "$VDS_HOST" =~ ^[a-zA-Z0-9.-]+$ && "$VDS_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          python3 - <<'PY'
+          import importlib.util, os
+          spec = importlib.util.spec_from_file_location('verify', 'scripts/verify-ai-courses.py')
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          module.targets(os.environ['COURSE_IDS'])
+          PY
+          host_keys="$RUNNER_TEMP/vds_known_hosts"
+          cp .github/vds_known_hosts "$host_keys"
+          chmod 600 "$host_keys"
+          options=(-o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$host_keys" -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o PreferredAuthentications=password,keyboard-interactive -o NumberOfPasswordPrompts=1)
+          # Four courses: 4 * (620s command + 15s cleanup), plus SSH/setup margin.
+          command="timeout --signal=TERM --kill-after=30s 50m python3 - /srv/devcourse-finder '$COURSE_IDS'"
+          sshpass -e ssh -T "${options[@]}" "$VDS_USER@$VDS_HOST" "$command" < scripts/verify-ai-courses.py 2>&1 | tee "$RUNNER_TEMP/ai-verification.log"
+      - name: Preserve the bounded verification report
+        if: always()
+        run: |
+          {
+            echo '## Single-course AI acceptance'
+            echo 'Uses the deployed keys, existing shared daily budget and real extraction/review. Each report binds publication to one exact observation and compares protected financial fields.'
+            if [[ -f "$RUNNER_TEMP/ai-verification.log" ]]; then
+              echo '```json'
+              sed -n 's/^VERIFY_AI_REPORT //p' "$RUNNER_TEMP/ai-verification.log"
+              echo '```'
+            fi
+            echo 'A missing/failed report is not a successful enrichment. Source failure, no verified claims or a protected-field mismatch stops the run before another course.'
+          } >> "$GITHUB_STEP_SUMMARY"
