@@ -55,6 +55,8 @@ func decodeJSON(data []byte, v any) error {
 }
 
 type stepikCourse struct {
+	CanonicalURL    string          `json:"canonical_url"`
+	PublishedAt     *time.Time      `json:"became_published_at"`
 	Requirements    string          `json:"requirements"`
 	TargetAudience  string          `json:"target_audience"`
 	Workload        string          `json:"workload"`
@@ -81,6 +83,25 @@ type stepikCourse struct {
 	} `json:"actions"`
 }
 
+// Current anonymous Stepik payloads omit is_censored. Require independent
+// identity and publication evidence before checking enrollment separately.
+func (c stepikCourse) visible(now time.Time) bool {
+	if c.Public == nil || !*c.Public {
+		return false
+	}
+	if c.Censored != nil {
+		return !*c.Censored
+	}
+	return c.CanonicalURL == "https://stepik.org/course/"+strconv.Itoa(c.ID)+"/" &&
+		c.PublishedAt != nil && !c.PublishedAt.IsZero() && !c.PublishedAt.After(now) &&
+		c.ContentLanguage == "ru" && c.Lessons >= 3 && c.Units >= 3
+}
+
+func (c stepikCourse) enrollmentConfirmed() bool {
+	enabled := c.Actions["can_be_enrolled"].Enabled
+	return enabled != nil && *enabled
+}
+
 func normalizeTitle(s string) string {
 	r := strings.NewReplacer("«", "\"", "»", "\"", "“", "\"", "”", "\"", "ё", "е")
 	return strings.Join(strings.Fields(strings.ToLower(r.Replace(s))), " ")
@@ -96,15 +117,18 @@ func parseStepik(data []byte, s Source, now time.Time) (Observation, error) {
 	if c.ID != s.RemoteID || normalizeTitle(c.Title) != normalizeTitle(s.ExpectedTitle) {
 		return Observation{}, rejection("identity_mismatch")
 	}
-	if c.Public == nil || c.Active == nil || c.Enabled == nil || c.Archived == nil || c.Censored == nil || c.Paid == nil {
+	if c.Public == nil || c.Active == nil || c.Enabled == nil || c.Archived == nil || c.Paid == nil {
 		return Observation{}, rejection("missing_visibility_or_price_flags")
 	}
-	if !*c.Public || *c.Censored {
+	if !c.visible(now) {
 		return Observation{}, rejection("private_or_censored_course")
 	}
 
-	if *c.Archived {
+	if *c.Archived || (c.Censored == nil && c.EnrollmentEnd != nil && !now.Before(*c.EnrollmentEnd)) {
 		return Observation{Enrollment: "closed"}, nil
+	}
+	if c.Censored == nil && !c.enrollmentConfirmed() {
+		return Observation{}, rejection("unverified_enrollment")
 	}
 	if !*c.Active || !*c.Enabled {
 		return Observation{}, rejection("inactive_course")
@@ -134,7 +158,7 @@ func parseStepik(data []byte, s Source, now time.Time) (Observation, error) {
 		o.Enrollment = "closed"
 	} else if c.EnrollmentBegin != nil && now.Before(*c.EnrollmentBegin) {
 		o.Enrollment = "closed"
-	} else if available, ok := c.Actions["can_be_enrolled"]; ok && available.Enabled != nil && *available.Enabled {
+	} else if c.enrollmentConfirmed() {
 		o.Enrollment = "open"
 		if c.SelfPaced != nil && *c.SelfPaced && c.EnrollmentBegin == nil && c.EnrollmentEnd == nil {
 			o.Enrollment = "continuous"

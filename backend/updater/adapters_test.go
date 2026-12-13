@@ -218,3 +218,40 @@ func TestRedirectCannotReachPrivateOrForeignHost(t *testing.T) {
 		t.Fatalf("followed redirect: calls=%d err=%v", calls, err)
 	}
 }
+
+func TestStepikCurrentPublicCourse(t *testing.T) {
+	c := validStepik()
+	delete(c, "is_censored")
+	c["canonical_url"] = "https://stepik.org/course/54403/"
+	c["became_published_at"] = "2025-01-01T00:00:00Z"
+	c["language"] = "ru"
+	c["lessons_count"] = 5
+	c["total_units"] = 5
+	c["title"] = "DevOps с нуля"
+	c["summary"] = "Упаковка приложений в Docker"
+	candidate := Candidate{Adapter: "stepik", ExternalID: "54403", URL: "https://stepik.org/course/54403/promo"}
+	record, _, err := collectCandidateRecord(stepikJSON(c), candidate, time.Now())
+	if err != nil || record.Language != "unknown" {
+		t.Fatal(record, err)
+	}
+	for k, v := range map[string]any{"canonical_url": "https://stepik.org/course/123/", "is_censored": true, "actions": nil, "is_public": false, "became_published_at": nil} {
+		old := c[k]
+		c[k] = v
+		if _, _, err := collectCandidateRecord(stepikJSON(c), candidate, time.Now()); err == nil {
+			t.Error(k)
+		}
+		c[k] = old
+	}
+
+	c["actions"] = map[string]any{"can_be_enrolled": map[string]any{"enabled": false}}
+	delete(c, "is_censored")
+	for key, value := range map[string]any{"is_archived": true, "enrollment_end_date": "2025-03-01T00:00:00Z"} {
+		old := c[key]
+		c[key] = value
+		_, obs, err := collectCandidateRecord(stepikJSON(c), candidate, time.Now())
+		if err != nil || obs.Enrollment != "closed" || obs.Price != nil {
+			t.Fatalf("%s: %+v %v", key, obs, err)
+		}
+		c[key] = old
+	}
+}

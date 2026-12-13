@@ -7,13 +7,13 @@ export function catalogContext():CatalogContext|null {
     const value = JSON.parse(sessionStorage.getItem(contextKey)||'null');
     if (!value || typeof value.url !== 'string' || !Number.isFinite(value.scrollY) || value.scrollY < 0) return null;
     const url = new URL(value.url, location.origin);
-    if (url.origin !== location.origin || !['/', '/courses'].includes(url.pathname)) return null;
+    if (url.origin !== location.origin || !['/', '/courses', '/ai', '/devops'].includes(url.pathname)) return null;
     return {url:url.pathname+url.search, scrollY:value.scrollY};
   } catch {return null;}
 }
 
 export function rememberCatalog() {
-  if (!['/', '/courses'].includes(location.pathname)) return;
+  if (!['/', '/courses', '/ai', '/devops'].includes(location.pathname)) return;
   try {sessionStorage.setItem(contextKey, JSON.stringify({url:location.pathname+location.search, scrollY:window.scrollY}));} catch {}
 }
 

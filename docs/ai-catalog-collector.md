@@ -358,3 +358,11 @@ The operator may configure up to 100 courses per run within the shared maximum
 200-request daily cap. Deployment-specific increases require operator budgeting;
 repository defaults remain 20 courses and 40 requests. Preview/publish pilot
 reports must distinguish advisory coverage from confirmed fact coverage.
+
+## Topic catalog
+
+The courses endpoint accepts an optional `track` of `ai`, `vibe-coding` (a subset of AI) or `devops`. Topics are derived from course titles and curriculum topics on every search, so previously published and newly collected courses use the same rules. A course can appear in both AI and DevOps. The language filter is independent. A topic course without a single identifiable language uses `unknown` and is excluded from language-specific searches. Topic membership does not change recommendation evidence or verify pricing.
+
+The optional `max_months` filter accepts 1–120 months. The maximum documented duration must fit the limit on the same offer as the other conditions. A month is 365.25 / 12 days for comparisons with days or weeks. Unknown durations do not pass this filter.
+
+When public Stepik responses omit `is_censored`, both collection and enrichment require a matching canonical course URL, a publication timestamp in the past, explicit enrollment availability and at least three lessons and three units in Russian, in addition to the public and active course checks. An explicit archive flag or elapsed enrollment deadline can mark a previously published offer closed without open enrollment. An explicit censorship flag still excludes the course.

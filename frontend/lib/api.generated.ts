@@ -352,6 +352,7 @@ export interface components {
         Options: {
             languages: string[];
             directions: string[];
+            tracks?: ("ai" | "devops" | "vibe-coding")[];
         };
         Health: {
             ok: boolean;
@@ -362,7 +363,7 @@ export interface components {
             kind: "search" | "empty" | "view" | "compare";
             course_id?: string;
             /** @enum {string} */
-            language?: "" | "go" | "python" | "java" | "javascript";
+            language?: "" | "go" | "python" | "java" | "javascript" | "unknown";
             /** @enum {string} */
             goal?: "" | "try" | "job" | "switch" | "deepen";
             total?: number;
@@ -558,6 +559,8 @@ export interface operations {
         parameters: {
             query?: {
                 language?: "go" | "python" | "java" | "javascript";
+                track?: "ai" | "devops" | "vibe-coding";
+                max_months?: number;
                 direction?: "basics" | "backend" | "frontend" | "fullstack" | "automation" | "data" | "algorithms" | "testing" | "games";
                 experience?: "none" | "basics" | "projects" | "working" | "switch" | "experienced";
                 goal?: "try" | "job" | "switch" | "deepen";

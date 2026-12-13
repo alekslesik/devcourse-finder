@@ -64,6 +64,17 @@ var languageWords = map[string]*regexp.Regexp{
 }
 
 func courseLanguage(title, summary string) string {
+	language := programmingLanguage(title, summary)
+	// A topical course need not teach a single programming language.
+	if language == "" {
+		subject := catalog.Course{Title: title}
+		if catalog.IsAICourse(subject) || catalog.IsDevOpsCourse(subject) {
+			return "unknown"
+		}
+	}
+	return language
+}
+func programmingLanguage(title, summary string) string {
 	matched := []string{}
 	for language, pattern := range languageWords {
 		if pattern.MatchString(title) {

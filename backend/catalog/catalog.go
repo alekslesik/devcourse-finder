@@ -63,6 +63,8 @@ type Offer struct {
 	URL                string              `json:"url"`
 }
 type Filter struct {
+	Track                                                                  string
+	MaxMonths                                                              int
 	Language, Direction, Experience, Goal, Budget, Support, Schedule, Sort string
 	Min, Max                                                               *int64
 	Hours                                                                  *int
@@ -92,7 +94,7 @@ func Search(courses []Course, f Filter, now time.Time) []Result {
 	out := []Result{}
 	hasPriceBounds := f.Min != nil && *f.Min > 0 || f.Max != nil
 	for _, c := range courses {
-		if c.Status != "published" || (f.Language != "" && c.Language != f.Language) {
+		if c.Status != "published" || (f.Language != "" && c.Language != f.Language) || !matchesTrack(c, f.Track) {
 			continue
 		}
 		unknown := []string{}
@@ -137,6 +139,12 @@ func Search(courses []Course, f Filter, now time.Time) []Result {
 					if price == nil || (f.Min != nil && *price < *f.Min) || (f.Max != nil && *price > *f.Max) {
 						continue
 					}
+				}
+			}
+			if f.MaxMonths > 0 {
+				days := durationDays(o)
+				if days <= 0 || days > float64(f.MaxMonths)*365.25/12 {
+					continue
 				}
 			}
 			if f.Hours != nil && !o.WithinWeeklyHours(*f.Hours) {
@@ -236,7 +244,7 @@ func Search(courses []Course, f Filter, now time.Time) []Result {
 	return out
 }
 
-// Months remain months in public data; the average month is used only for sorting.
+// Months remain months in public data; the average month is used for sorting and duration bounds.
 func durationDays(o Offer) float64 {
 	if o.LearningConditions != nil && o.LearningConditions.Duration != nil {
 		d := o.LearningConditions.Duration

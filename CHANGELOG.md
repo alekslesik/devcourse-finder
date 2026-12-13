@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.51.0] - 2026-12-13
+
+- Integrate AI, vibe coding and DevOps with catalog filters, price comparison, recommendations and provider discovery. Support current Stepik public course responses and maximum course duration.
+
 ## [0.50.4] - 2026-12-13
 
 - Support guarded frontend-only deployment for the AI and DevOps shortcuts without restarting database or API services.
