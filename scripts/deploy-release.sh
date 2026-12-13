@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Invoked over SSH by the manual Deploy release workflow.
 set -Eeuo pipefail
-[[ $EUID -eq 0 && $# -eq 3 ]] || { echo 'Usage (root): deploy-release.sh TAG SHA ARCHIVE_SHA256' >&2; exit 1; }
+[[ $EUID -eq 0 && ( $# -eq 3 || ( $# -eq 4 && ${4:-} == frontend-only ) ) ]] || { echo 'Usage (root): deploy-release.sh TAG SHA ARCHIVE_SHA256 [frontend-only]' >&2; exit 1; }
 tag=$1
 sha=$2
 digest=$3
@@ -70,18 +70,31 @@ fi
   (.services.api.environment.APP_ENV == "production")
 ' >/dev/null
 docker volume inspect devcourse-finder_postgres-data >/dev/null
-echo '[STEP] Backing up the existing database before migrations'
-stamp=$(date -u +%Y%m%dT%H%M%SZ)
-backup="$base/backups/before-$tag-$stamp-$$.dump"
-partial="$backup.partial"
-timeout --kill-after=5s 1800 "${old_compose[@]}" exec --interactive=false -T db sh -c \
-  'PGCONNECT_TIMEOUT=5 pg_dump --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --format=custom --compress=1' </dev/null > "$partial"
-test -s "$partial"
-mv "$partial" "$backup"
-partial=''
-echo "Database backup: $backup"
-echo "[STEP] Building and starting $tag ($sha)"
-"${compose[@]}" up --build -d --remove-orphans --wait --wait-timeout 180 </dev/null
+if [[ ${4:-} == frontend-only ]]; then
+  [[ -L "$base/current" && -f "$previous/.release-commit" ]] || {
+    echo 'Frontend deployment requires an existing release.' >&2; exit 1;
+  }
+  for path in backend data compose.yaml compose.production.yaml compose.account-actions.yaml; do
+    diff -qr --no-dereference "$previous/$path" "$release/$path" >/dev/null || {
+      echo "Full deployment required: cannot verify identical $path." >&2; exit 1;
+    }
+  done
+  echo "[STEP] Updating frontend only for $tag"
+  COMPOSE_REMOVE_ORPHANS=0 "${compose[@]}" up --no-deps --build -d --wait --wait-timeout 180 frontend </dev/null
+else
+  echo '[STEP] Backing up the existing database before migrations'
+  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  backup="$base/backups/before-$tag-$stamp-$$.dump"
+  partial="$backup.partial"
+  timeout --kill-after=5s 1800 "${old_compose[@]}" exec --interactive=false -T db sh -c \
+    'PGCONNECT_TIMEOUT=5 pg_dump --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --format=custom --compress=1' </dev/null > "$partial"
+  test -s "$partial"
+  mv "$partial" "$backup"
+  partial=''
+  echo "Database backup: $backup"
+  echo "[STEP] Building and starting $tag ($sha)"
+  "${compose[@]}" up --build -d --remove-orphans --wait --wait-timeout 180 </dev/null
+fi
 timeout --kill-after=2s 15 "${compose[@]}" exec --interactive=false -T api \
   wget -Y off -T 10 -qO- http://127.0.0.1:8080/health/ready </dev/null | jq -e '.ok == true' >/dev/null
 ready=false

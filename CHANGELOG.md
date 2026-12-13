@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.50.4] - 2026-12-13
+
+- Support guarded frontend-only deployment for the AI and DevOps shortcuts without restarting database or API services.
+
 ## [0.50.3] - 2026-12-13
 
 - Show AI and DevOps glass icons alongside the four language tiles on the home and catalog pages.
