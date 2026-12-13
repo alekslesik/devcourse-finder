@@ -82,6 +82,15 @@ if [[ ${4:-} == frontend-only ]]; then
   echo "[STEP] Updating frontend only for $tag"
   COMPOSE_REMOVE_ORPHANS=0 "${compose[@]}" up --no-deps --build -d --wait --wait-timeout 180 frontend </dev/null
 else
+  rotate_backups() {
+    python3 "$release/scripts/rotate-release-backups.py" "$base/backups"
+  }
+  rotate_backups
+  if [[ ${PRUNE_BUILD_CACHE:-false} == true ]]; then
+    echo '[STEP] Clearing unused Docker build cache'
+    docker builder prune --all --force | tail -n 1
+  fi
+  df -hP "$base/backups" | awk 'NR==2 {print "Free before backup:", $4}'
   echo '[STEP] Backing up the existing database before migrations'
   stamp=$(date -u +%Y%m%dT%H%M%SZ)
   if [[ ${4:-} == physical-backup ]]; then
@@ -125,6 +134,8 @@ else
   mv "$partial" "$backup"
   partial=''
   echo "Database backup: $backup"
+  rotate_backups
+  df -hP "$base/backups" | awk 'NR==2 {print "Free after backup:", $4}'
   echo "[STEP] Building and starting $tag ($sha)"
   "${compose[@]}" up --build -d --remove-orphans --wait --wait-timeout 180 </dev/null
 fi

@@ -109,7 +109,12 @@ To deploy from the GitHub UI:
 4. For full deployment on PostgreSQL 17 starting with v0.51.1, optionally
    select **physical_backup** when logical export of large JSON records fails.
    The default remains pg_dump. The two optional modes are mutually exclusive.
-5. Click **Run workflow** and inspect the deployment job and its summary.
+5. From v0.51.3 full deployments keep the newest seven completed release
+   backups across both formats. Rotation runs under the deployment lock before
+   backup and after the new archive is finalized. Daily and recovery backups
+   remain separate. With physical backup selected, **prune_build_cache** can
+   also clear unused Docker builder cache on the host. This is off by default.
+6. Click **Run workflow** and inspect the deployment job and its summary.
 
 Physical mode streams the entire cluster with WAL into a private
 `backups/before-*.pg17.tar.gz` file. Keep this archive protected like the

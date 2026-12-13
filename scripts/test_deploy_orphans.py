@@ -109,6 +109,7 @@ base=$PWD
 tag=test
 stamp=test
 old_compose=(fake-compose)
+rotate_backups() { :; }
 df() { printf 'header\\nfs 6000000 1000000 5000000\\n'; }
 """
         with tempfile.TemporaryDirectory() as tmp:
@@ -134,6 +135,26 @@ df() { printf 'header\\nfs 6000000 1000000 5000000\\n'; }
                                         env=dict(os.environ, PATH=tmp + ':' + os.environ['PATH']))
                 self.assertEqual(result.returncode == 0, case == 'complete', result.stderr)
                 self.assertEqual(len(list((root / 'backups').glob('*.tar.gz'))), int(case == 'complete'))
+
+
+class BackupRetentionTests(unittest.TestCase):
+    def test_only_completed_release_snapshots_share_the_seven_slots(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for i in range(10):
+                ext = "dump" if i % 2 else "pg17.tar.gz"
+                item = root / f"before-v0.1.{i}-2026010{1+i//2}T0{i}0000Z-12.{ext}"
+                item.write_bytes(b"PGDMP" if i % 2 else bytes([31, 139]))
+            completed = sorted(root.iterdir())
+            for name in ("before-restore-20260210.dump", "daily.dump", "devcourse-20260101T000000Z.dump",
+                         "before-v1.2.3-20260301T000000Z-10.dump.partial"):
+                (root / name).write_bytes(b"PGDMP")
+            (root / "before-v1.2.4-20260301T000000Z-12.dump").touch()
+            (root / "before-v1.2.5-20260301T000000Z-13.dump").symlink_to(completed[-1])
+            expected = set(root.iterdir()) - set(completed[:3])
+            for _ in range(2):
+                subprocess.run(["python3", str(ROOT / "scripts/rotate-release-backups.py"), tmp], check=True)
+                self.assertEqual(set(root.iterdir()), expected)
 
 
 if __name__ == "__main__":
