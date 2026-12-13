@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.51.3] - 2026-12-13
+
+- Retain the latest seven completed release backups and support opt-in Docker builder cache cleanup before physical backups.
+
 ## [0.51.2] - 2026-12-13
 
 - Report aggregate deployment storage and Docker usage when the physical backup disk check fails.
