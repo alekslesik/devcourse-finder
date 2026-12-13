@@ -12,15 +12,54 @@ import (
 var aiSubject = regexp.MustCompile(`(?i)(нейросет|нейронн\p{L}*\s+сет|искусственн\p{L}*\s+интеллект|машинн\p{L}*\s+обучен|глубок\p{L}*\s+обучен|компьютерн\p{L}*\s+зрени|machine\s+learning|deep\s+learning|computer\s+vision|chatgpt|deepseek|claude|langchain|langgraph|tensorflow|pytorch|scikit[ -]?learn|stable\s+diffusion|midjourney|(^|[^\p{L}\p{N}])(ai|ии|ml|llm|nlp|gpt|rag)([^\p{L}\p{N}]|$))`)
 var withoutAI = regexp.MustCompile(`(?i)(^|[^\p{L}\p{N}])без\s+(ии|ai|нейросет|нейронн|chatgpt|gpt|claude|deepseek)([^\p{L}\p{N}]|\p{L}*($|[^\p{L}\p{N}]))`)
 
+var vibeSubject = regexp.MustCompile(`(?i)(^|[^\p{L}\p{N}])(вайб[ -]?кодинг\p{L}*|vibe[ -]?coding)([^\p{L}\p{N}]|$)`)
+var devOpsSubject = regexp.MustCompile(`(?i)(^|[^\p{L}\p{N}])(dev[ -]?ops|девопс|docker|kubernetes|k8s|terraform|ansible|helm|gitops|mlops|ci[ /-]?cd|jenkins|sre|инфраструктура как код|контейнеризаци\p{L}*)([^\p{L}\p{N}]|$)`)
+
+func IsDevOpsCourse(c Course) bool {
+	if devOpsSubject.MatchString(c.Title) {
+		return true
+	}
+	for _, topic := range c.Topics {
+		if devOpsSubject.MatchString(topic) {
+			return true
+		}
+	}
+	return false
+}
+
+func matchesTrack(c Course, track string) bool {
+	switch track {
+	case "":
+		return true
+	case "ai":
+		return IsAICourse(c)
+	case "devops":
+		return IsDevOpsCourse(c)
+	case "vibe-coding":
+		if !IsAICourse(c) {
+			return false
+		}
+		if vibeSubject.MatchString(c.Title) {
+			return true
+		}
+		for _, topic := range c.Topics {
+			if !withoutAI.MatchString(topic) && vibeSubject.MatchString(topic) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func IsAICourse(c Course) bool {
 	if withoutAI.MatchString(c.Title) {
 		return false
 	}
-	if aiSubject.MatchString(c.Title) {
+	if aiSubject.MatchString(c.Title) || vibeSubject.MatchString(c.Title) {
 		return true
 	}
 	for _, topic := range c.Topics {
-		if !withoutAI.MatchString(topic) && aiSubject.MatchString(topic) {
+		if !withoutAI.MatchString(topic) && (aiSubject.MatchString(topic) || vibeSubject.MatchString(topic)) {
 			return true
 		}
 	}

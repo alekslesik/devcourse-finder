@@ -88,6 +88,29 @@
             }
           },
           {
+            "name": "track",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ai",
+                "devops",
+                "vibe-coding"
+              ]
+            }
+          },
+          {
+            "name": "max_months",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120
+            }
+          },
+          {
             "name": "direction",
             "in": "query",
             "required": false,
@@ -1753,6 +1776,17 @@
             "items": {
               "type": "string"
             }
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ai",
+                "devops",
+                "vibe-coding"
+              ]
+            }
           }
         },
         "required": [
@@ -1799,7 +1833,8 @@
               "go",
               "python",
               "java",
-              "javascript"
+              "javascript",
+              "unknown"
             ]
           },
           "goal": {

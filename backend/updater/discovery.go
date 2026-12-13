@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 
+	"devcourse-finder/catalog"
 	"golang.org/x/net/html"
 )
 
@@ -362,8 +363,12 @@ func (s *Service) discoverFeed(ctx context.Context, client *http.Client, f Feed)
 		// Official path hints limit large general-provider sitemaps; the detail
 		// parser independently checks the actual language before publishing.
 		if f.Adapter != "stepik" && f.Adapter != "rsschool" && f.Adapter != "htmlacademy" && languageHint(candidate.ExternalID) == "" {
-			continue
+			subject := catalog.Course{Title: strings.ReplaceAll(candidate.ExternalID, "-", " ")}
+			if !catalog.IsAICourse(subject) && !catalog.IsDevOpsCourse(subject) {
+				continue
+			}
 		}
+
 		// Count the queue once, not once per sitemap entry. Existing identities
 		// remain refreshable when the insertion cap has been reached.
 		tag, e := tx.Exec(ctx, `UPDATE catalog_candidates SET last_seen_at=now(),feed_id=$4

@@ -38,7 +38,7 @@ func newHandler(db catalogRepository, actions ...http.Handler) http.Handler {
 		write(w, 200, map[string]bool{"ok": true})
 	})
 	mux.HandleFunc("GET /api/v1/catalog/options", func(w http.ResponseWriter, r *http.Request) {
-		write(w, 200, map[string]any{"languages": []string{"go", "python", "java", "javascript"}, "directions": catalog.SearchDirections()})
+		write(w, 200, map[string]any{"tracks": []string{"ai", "devops", "vibe-coding"}, "languages": []string{"go", "python", "java", "javascript"}, "directions": catalog.SearchDirections()})
 	})
 	mux.HandleFunc("GET /api/v1/courses", func(w http.ResponseWriter, r *http.Request) {
 		f, e := catalog.Parse(r.URL.Query())
@@ -189,7 +189,7 @@ func newHandler(db catalogRepository, actions ...http.Handler) http.Handler {
 		}
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2048))
 		dec.DisallowUnknownFields()
-		if dec.Decode(&v) != nil || dec.Decode(&struct{}{}) != io.EOF || len(v.ID) < 8 || len(v.ID) > 80 || len(v.CourseID) > 100 || !slices.Contains([]string{"search", "empty", "view", "compare"}, v.Kind) || !slices.Contains([]string{"", "go", "python", "java", "javascript"}, v.Language) || !slices.Contains([]string{"", "try", "job", "switch", "deepen"}, v.Goal) || v.Total < 0 || v.Total > 1000000 {
+		if dec.Decode(&v) != nil || dec.Decode(&struct{}{}) != io.EOF || len(v.ID) < 8 || len(v.ID) > 80 || len(v.CourseID) > 100 || !slices.Contains([]string{"search", "empty", "view", "compare"}, v.Kind) || !slices.Contains([]string{"", "unknown", "go", "python", "java", "javascript"}, v.Language) || !slices.Contains([]string{"", "try", "job", "switch", "deepen"}, v.Goal) || v.Total < 0 || v.Total > 1000000 {
 			fail(w, 400, "Invalid event")
 			return
 		}

@@ -156,3 +156,30 @@ test('a later passive action cancels focus transfer from an in-flight submit',as
   await expect(page.locator('.srOnly[role=status]')).toContainText('5 программ');
  } finally {release();}
 });
+
+test('topic shortcuts filter catalog alongside language, price and duration',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const searches:URLSearchParams[]=[];
+ await page.route('**/api/v1/courses?*',async route=>{
+  searches.push(new URL(route.request().url()).searchParams);
+  await route.fulfill({json:{items:[],total:0,page:1,page_size:18}});
+ });
+ await page.goto('/ai');
+ await expect(page.getByRole('radio',{name:'AI',exact:true})).toBeChecked();
+ await expect.poll(()=>searches.at(-1)?.get('track')).toBe('ai');
+ await page.getByLabel('До, ₽',{exact:true}).fill('50000');
+ await page.getByRole('button',{name:'Python',exact:true}).click();
+ await page.locator('.topicTile[href="/devops"]').click();
+ await expect.poll(()=>searches.at(-1)?.get('track')).toBe('devops');
+ expect(searches.at(-1)?.get('max')).toBe('5000000');
+ expect(searches.at(-1)?.get('language')).toBe('python');
+ await page.getByText('Вайб-кодинг',{exact:true}).first().click();
+ await page.locator('.advancedFilters summary').click();
+ await page.locator('[name=max_months]').fill('6');
+ await page.getByRole('button',{name:'Найти обучение'}).click();
+ await expect.poll(()=>searches.at(-1)?.get('track')).toBe('vibe-coding');
+ expect(searches.at(-1)?.get('max_months')).toBe('6');
+ await page.getByRole('button',{name:'Сбросить',exact:true}).click();
+ await expect(page.getByRole('radio',{name:'Все темы'})).toBeChecked();
+ await expect.poll(()=>searches.at(-1)?.has('track')).toBe(false);
+});

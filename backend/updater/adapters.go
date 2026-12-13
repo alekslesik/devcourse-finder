@@ -55,6 +55,8 @@ func decodeJSON(data []byte, v any) error {
 }
 
 type stepikCourse struct {
+	CanonicalURL    string          `json:"canonical_url"`
+	PublishedAt     *time.Time      `json:"became_published_at"`
 	Requirements    string          `json:"requirements"`
 	TargetAudience  string          `json:"target_audience"`
 	Workload        string          `json:"workload"`
@@ -81,6 +83,21 @@ type stepikCourse struct {
 	} `json:"actions"`
 }
 
+// Current anonymous Stepik payloads omit is_censored. Require independent
+// identity, publication and open enrollment evidence for that format.
+func (c stepikCourse) visible(now time.Time) bool {
+	if c.Public == nil || !*c.Public {
+		return false
+	}
+	if c.Censored != nil {
+		return !*c.Censored
+	}
+	enroll := c.Actions["can_be_enrolled"].Enabled
+	return c.CanonicalURL == "https://stepik.org/course/"+strconv.Itoa(c.ID)+"/" &&
+		c.PublishedAt != nil && !c.PublishedAt.IsZero() && !c.PublishedAt.After(now) &&
+		enroll != nil && *enroll && c.ContentLanguage == "ru" && c.Lessons >= 3 && c.Units >= 3
+}
+
 func normalizeTitle(s string) string {
 	r := strings.NewReplacer("«", "\"", "»", "\"", "“", "\"", "”", "\"", "ё", "е")
 	return strings.Join(strings.Fields(strings.ToLower(r.Replace(s))), " ")
@@ -96,10 +113,10 @@ func parseStepik(data []byte, s Source, now time.Time) (Observation, error) {
 	if c.ID != s.RemoteID || normalizeTitle(c.Title) != normalizeTitle(s.ExpectedTitle) {
 		return Observation{}, rejection("identity_mismatch")
 	}
-	if c.Public == nil || c.Active == nil || c.Enabled == nil || c.Archived == nil || c.Censored == nil || c.Paid == nil {
+	if c.Public == nil || c.Active == nil || c.Enabled == nil || c.Archived == nil || c.Paid == nil {
 		return Observation{}, rejection("missing_visibility_or_price_flags")
 	}
-	if !*c.Public || *c.Censored {
+	if !c.visible(now) {
 		return Observation{}, rejection("private_or_censored_course")
 	}
 

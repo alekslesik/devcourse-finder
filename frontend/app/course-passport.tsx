@@ -64,7 +64,7 @@ export default function CoursePassport({course:c,offers,initialOfferId}:{course:
  return <>
   <div className="courseLayout">
    <section className="courseIntro" id="course-overview" aria-labelledby="course-title" tabIndex={-1}>
-    <div className="courseIdentity"><ProviderName name={c.provider}/><span className={'languageBadge '+c.language}>{languages[c.language]||c.language}</span></div>
+    <div className="courseIdentity"><ProviderName name={c.provider}/>{c.language!=='unknown'&&<span className={'languageBadge '+c.language}>{languages[c.language]||c.language}</span>}</div>
     <h1 id="course-title">{c.title}</h1><p className="courseLead">{c.summary}</p>
     {c.demo&&<p className="demoBanner">Демонстрационная программа: название и условия вымышлены.</p>}
    </section>
