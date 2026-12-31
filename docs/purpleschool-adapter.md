@@ -44,6 +44,7 @@ must satisfy the verified contract; unsupported types remain unpublished.
 Zero-price `Бесплатные модули` tariffs on paid courses are excluded. A standalone
 `Бесплатный курс` needs a single zero tariff, explicit full-course/free page text,
 and at least three distinct curriculum lessons, each bound to that free tariff.
+Optional paid `Курс + …M токенов` packages may coexist with that tariff. Their identities and amounts must match the schema. They are excluded from tuition prices and cannot substitute for free lesson access.
 This verifies the complete named introductory course, not a free profession.
 
 ## Publication and identity

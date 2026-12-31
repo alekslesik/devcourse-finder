@@ -34,7 +34,7 @@ type Candidate struct {
 	FeedID     string
 }
 
-var providerHosts = map[string]string{"codechick": "codechick.io", "learnpython": "www.learnpython.org", "javarush": "javarush.com", "skypro": "sky.pro", "skillfactory": "skillfactory.ru", "skillbox": "skillbox.ru", "htmlacademy": "htmlacademy.ru", "rsschool": "rs.school", "purpleschool": "purpleschool.ru", "netology": "netology.ru", "stepik": "stepik.org", "otus": "otus.ru", "yandex": "practicum.yandex.ru", "hexlet": "ru.hexlet.io", "codebasics": "code-basics.com"}
+var providerHosts = map[string]string{"javascriptinfo": "learn.javascript.ru", "codechick": "codechick.io", "learnpython": "www.learnpython.org", "javarush": "javarush.com", "skypro": "sky.pro", "skillfactory": "skillfactory.ru", "skillbox": "skillbox.ru", "htmlacademy": "htmlacademy.ru", "rsschool": "rs.school", "purpleschool": "purpleschool.ru", "netology": "netology.ru", "stepik": "stepik.org", "otus": "otus.ru", "yandex": "practicum.yandex.ru", "hexlet": "ru.hexlet.io", "codebasics": "code-basics.com"}
 var slugPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,99}$`)
 var stepikPath = regexp.MustCompile(`^/course/(?:[a-z0-9-]+-)?([1-9][0-9]*)/promo$`)
 
@@ -64,6 +64,11 @@ func candidateURL(adapter, raw, feedID string) (Candidate, bool) {
 	}
 	id := ""
 	switch adapter {
+	case "javascriptinfo":
+		if raw != textbookURL || feedID != "" {
+			return Candidate{}, false
+		}
+		id, clean = "javascript-info", textbookURL
 	case "stepik":
 		m := stepikPath.FindStringSubmatch(u.Path)
 		if len(m) != 2 {
@@ -153,7 +158,7 @@ func candidateURL(adapter, raw, feedID string) (Candidate, bool) {
 	return Candidate{Adapter: adapter, ExternalID: id, URL: clean, FeedID: feedID}, true
 }
 func validateFeed(f Feed) error {
-	if _, ok := providerHosts[f.Adapter]; !ok {
+	if _, ok := providerHosts[f.Adapter]; !ok || f.Adapter == "javascriptinfo" {
 		return errors.New("unknown sitemap provider")
 	}
 	u, err := url.Parse(f.URL)

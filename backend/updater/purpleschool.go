@@ -151,6 +151,9 @@ func purpleFlight(doc *html.Node, slug string) ([]byte, error) {
 	}
 	return found[0], nil
 }
+
+var purpleTokenBundle = regexp.MustCompile(`^Курс \+ [1-9][0-9]*(\.[0-9]+)?M токенов$`)
+
 func collectPurpleSchoolRecord(data []byte, c Candidate, now time.Time) (catalog.Course, Observation, error) {
 	var empty catalog.Course
 	var o Observation
@@ -210,17 +213,25 @@ func collectPurpleSchoolRecord(data []byte, c Candidate, now time.Time) (catalog
 	o.Enrollment = "continuous"
 	o.Schedule = "flexible"
 	o.PurpleCourseID = p.ID
+	// Token packages can accompany a complete free course. They are not
+	// standalone tuition prices and can share the basic category.
+	fullFree := false
+	for _, t := range p.Tariffs {
+		if t.Type == "free" && t.Name == "Бесплатный курс" {
+			fullFree = true
+		}
+	}
 	ids := map[int64]bool{}
 	categories := map[string]bool{}
 	for _, t := range p.Tariffs {
 		// An optional subscription is not the SOLO purchase. Its amounts and
 		// periods are ignored; the standalone checkout, schema and rendered
 		// card must still independently agree on the full one-time price below.
-		if t.ID <= 0 || t.CourseID != p.ID || t.Status != "ACTIVE" || ids[t.ID] || categories[t.Type] || len(t.Properties.Buy.Options) != 1 || t.Properties.Buy.Options[0] != "SOLO" {
+		if t.ID <= 0 || t.CourseID != p.ID || t.Status != "ACTIVE" || ids[t.ID] || len(t.Properties.Buy.Options) != 1 || t.Properties.Buy.Options[0] != "SOLO" {
 			return reject()
 		}
 		ids[t.ID] = true
-		categories[t.Type] = true
+
 		price, err := rubles(t.Price)
 		if err != nil {
 			return reject()
@@ -260,11 +271,18 @@ func collectPurpleSchoolRecord(data []byte, c Candidate, now time.Time) (catalog
 		if schemaMatches != 1 {
 			return reject()
 		}
+		if fullFree && t.Type == "basic" && price > 0 && purpleTokenBundle.MatchString(t.Name) {
+			continue
+		}
+		if categories[t.Type] || (fullFree && t.Type != "free") {
+			return reject()
+		}
+		categories[t.Type] = true
 		if t.Type == "free" {
 			if price != 0 {
 				return reject()
 			}
-			if len(p.Tariffs) > 1 {
+			if !fullFree && len(p.Tariffs) > 1 {
 				if t.Name != "Бесплатные модули" {
 					return reject()
 				}

@@ -5,8 +5,10 @@ Production uses three isolated roles from one Go image:
 | Service | Role | Sources | Schedule |
 | --- | --- | --- | --- |
 | `catalog-updater` | `api` | Stepik and configured Yandex sources | 09:00 and 21:00 Europe/Moscow |
-| `catalog-pages` | `pages` | OTUS, Hexlet and CodeBasics | 09:00 and 21:00 Europe/Moscow |
+| `catalog-pages` | `pages` | JavaScript.ru textbook, PurpleSchool, OTUS, Hexlet and other page sources | 09:00 and 21:00 Europe/Moscow |
 | `catalog-publisher` | `publisher` | PostgreSQL observations; no HTTP fetching | Poll every 10 seconds |
+
+The pages worker rechecks the curated JavaScript.ru textbook using its official table of contents and anonymous access to two sample chapters. The paid classes under `/courses/` are separate. A missing chapter or login page cannot renew the free price.
 
 Each collector has independent persisted run times, advisory lock and heartbeat.
 A missed schedule runs once on startup; historical windows are not replayed.

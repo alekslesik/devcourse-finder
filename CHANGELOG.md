@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.51.4] - 2026-12-31
+
+- Refresh the free JavaScript.ru textbook and recognize full free PurpleSchool courses alongside optional token packages.
+
 ## [0.51.3] - 2026-12-13
 
 - Retain the latest seven completed release backups and support opt-in Docker builder cache cleanup before physical backups.

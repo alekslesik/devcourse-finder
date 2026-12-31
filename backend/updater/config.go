@@ -96,6 +96,10 @@ func (c Config) Validate() error {
 			if u.Host != "stepik.org" || u.Path != "/course/"+strconv.Itoa(s.RemoteID)+"/promo" || s.RemoteID < 1 || strings.TrimSpace(s.ExpectedTitle) == "" {
 				return errors.New("invalid Stepik identity")
 			}
+		case "javascriptinfo":
+			if course.ID != "javascript-info" || course.Source != textbookURL || course.Offers[0].ID != "javascript-info-course" {
+				return errors.New("invalid JavaScript textbook identity")
+			}
 		case "schema-course":
 			if u.Host != "code-basics.com" || u.Path != "/ru/languages/"+course.Language {
 				return errors.New("unsupported structured source")
