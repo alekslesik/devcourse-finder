@@ -1,0 +1,41 @@
+name: Catalog read-only checks
+on:
+  push:
+    branches: [diagnose/catalog-503]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: which sshpass || sudo apt-get install -y sshpass
+      - env:
+          SSHPASS: ${{ secrets.VDS_PASS }}
+          HOST: ${{ vars.VDS_HOST || '82.40.38.106' }}
+          USERNAME: ${{ vars.VDS_USER || 'root' }}
+        run: |
+          [[ "$HOST" =~ ^[a-zA-Z0-9.-]+$ && "$USERNAME" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          sshpass -e ssh -T -o StrictHostKeyChecking=yes -o UserKnownHostsFile=.github/vds_known_hosts -o ConnectTimeout=15 "$USERNAME@$HOST" bash -s <<'REMOTE'
+          set -eu
+          cd /srv/devcourse-finder
+          dc() { docker compose -f compose.yaml -f compose.production.yaml "$@"; }
+          df -h / /srv /var/lib/docker
+          df -i /
+          dc ps -a --format '{{.Service}} {{.Status}}'
+          for svc in api db; do
+            echo "$svc"
+            dc logs --no-color --tail 3000 "$svc" 2>&1 | grep -Eio 'catalog load failed|no space left on device|too many clients|remaining connection slots|out of memory|could not (write|extend|open|resize|read)|SQLSTATE [0-9A-Z]{5}|deadlock detected|statement timeout|password authentication failed|database system is in recovery mode|FATAL|PANIC|ERROR' | sort | uniq -c
+          done
+          dc exec -T api wget -qO- http://127.0.0.1:8080/health/ready || echo unavailable
+          dc exec -T db sh -c 'PGOPTIONS="-c default_transaction_read_only=on -c statement_timeout=5000" psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+          SHOW max_connections;
+          SELECT state,wait_event_type,count(*) FROM pg_stat_activity GROUP BY 1,2;
+          SELECT max(id) FROM imports;
+          SELECT count(*) FROM courses;
+          SQL
+          REMOTE
