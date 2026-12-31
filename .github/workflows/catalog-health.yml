@@ -34,3 +34,15 @@ jobs:
            timeout 40 restic --no-cache --no-lock snapshots --tag devcourse-full-v1 --json 2>/dev/null |python3 -c 'import sys,json; a=json.load(sys.stdin);print("remote",len(a),sorted(i["time"][:10] for i in a)[-3:])' || echo unavailable
           fi
           REMOTE
+          grep -rlE 'pg_dump|devcourse-.*dump|backup-database' /etc/cron* /var/spool/cron /etc/systemd/system /usr/local/sbin /usr/local/bin --exclude='*.so' 2>/dev/null|head -20
+          systemctl list-timers --all --no-legend |grep -Ei 'devcourse|backup'|awk '{print $(NF-1),$NF}'
+          db=$(docker ps -q --filter label=com.docker.compose.project=devcourse-finder --filter label=com.docker.compose.service=db)
+          test -n "$db"
+          for d in 16 17; do
+           f=backups/devcourse-202612${d}T001500Z.dump
+           docker exec -i "$db" pg_restore --list < "$f" >/dev/null && echo "TOC OK $d"
+          done
+          for d in 17 16; do
+           docker exec -i "$db" pg_restore -f /dev/null < "backups/devcourse-202612${d}T001500Z.dump" 2>/dev/null && echo "stream OK $d" || echo "stream failed $d"
+          done
+          REMOTE
