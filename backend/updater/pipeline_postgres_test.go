@@ -86,7 +86,7 @@ func TestDiscoveryPublishesDistinctCoursesAutomaticallyAndIsolatesFailures(t *te
 func TestGrowingQueueReachesHundredWithoutDuplicateIDs(t *testing.T) {
 	db := postgresFixture(t)
 	ctx := context.Background()
-	config := productionConfig(t)
+	config := stepikFixtureConfig(t)
 	config.Discovery = []Feed{{ID: "stepik", Adapter: "stepik", URL: "https://stepik.org/sitemap.xml"}}
 	var xml strings.Builder
 	xml.WriteString("<urlset>")
@@ -243,7 +243,7 @@ func TestFailedDiscoveredReadBreaksClosureConfirmation(t *testing.T) {
 func TestCodeBasicsDiscoveryUsesFreshPolicyAndDoesNotDuplicate(t *testing.T) {
 	db := postgresFixture(t)
 	ctx := context.Background()
-	config := productionConfig(t)
+	config := stepikFixtureConfig(t)
 	config.Discovery = []Feed{{ID: "codebasics", Adapter: "codebasics", URL: "https://code-basics.com/ru", Kind: "catalog"}}
 	policy := fixtureHTML(t, "codebasics-free-policy.json")
 	body := basicsFixture(t)

@@ -87,6 +87,9 @@ func (e QueuedObservation) validate(config Config) error {
 	if e.Record.Source != e.Candidate.URL || e.Record.Status != "published" || e.Record.Demo || (e.Candidate.Adapter != "purpleschool" && !(e.Candidate.Adapter == "yandex" && len(e.Observation.PracticumTariffs) > 0) && !verifiedTariffAdapter(e.Candidate.Adapter) && len(e.Record.Offers) != 1) || len(e.Record.Offers) == 0 || e.Record.Offers[0].URL != e.Candidate.URL {
 		return ErrSource
 	}
+	if o := e.Observation; e.Candidate.Adapter == "javascriptinfo" && (e.Kind != "curated" || o.Price == nil || *o.Price != 0 || o.ValidUntil != nil || o.Enrollment != "continuous" || o.Schedule != "flexible") {
+		return ErrSource
+	}
 	if e.Kind == "curated" {
 		template := config.Template(e.SourceID)
 		if e.Record.ID != template.ID || e.Record.Offers[0].ID != template.Offers[0].ID {

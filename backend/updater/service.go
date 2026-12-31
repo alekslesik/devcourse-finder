@@ -114,7 +114,11 @@ func (s *Service) Run(ctx context.Context) (result Result, err error) {
 		code := "source_unavailable"
 		var observation Observation
 		if fetchErr == nil {
-			observation, fetchErr = parse(body, source, template.Source, observedAt)
+			if source.Adapter == "javascriptinfo" {
+				observation, digest, fetchErr = verifyTextbook(ctx, client, body, digest)
+			} else {
+				observation, fetchErr = parse(body, source, template.Source, observedAt)
+			}
 			code = rejectionCode(fetchErr, "invalid_source")
 		}
 		verified := fetchErr == nil

@@ -22,7 +22,7 @@ func TestWorkerOwnershipFiltersSourcesAndFeeds(t *testing.T) {
 				t.Fatal("wrong feed owner")
 			}
 		}
-		if role == "pages" && len(filtered.Sources) != 0 {
+		if role == "pages" && (len(filtered.Sources) != 1 || filtered.Sources[0].CourseID != "javascript-info") {
 			t.Fatal("pages selected API curated records")
 		}
 	}

@@ -64,6 +64,18 @@ func productionConfig(t *testing.T) Config {
 	c.Discovery = nil
 	return c
 }
+
+// Tests serving only the two curated Stepik responses must not process
+// unrelated page sources through the Stepik mock transport.
+func stepikFixtureConfig(t *testing.T) Config {
+	t.Helper()
+	cfg, err := productionConfig(t).ForWorker("api")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cfg
+}
+
 func clientResponse(status int, body string) *http.Client {
 	return &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(body)), Header: http.Header{}, Request: r}, nil
@@ -71,7 +83,7 @@ func clientResponse(status int, body string) *http.Client {
 }
 func TestRunPublishesVerifiedSourceAndPreservesDataOnFailure(t *testing.T) {
 	db := postgresFixture(t)
-	config := productionConfig(t)
+	config := stepikFixtureConfig(t)
 	ctx := context.Background()
 	client := &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
 		status := 200

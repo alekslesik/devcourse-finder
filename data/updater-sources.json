@@ -11,6 +11,10 @@
       "adapter": "stepik",
       "remote_id": 58852,
       "expected_title": "\"Поколение Python\": курс для начинающих"
+    },
+    {
+      "course_id": "javascript-info",
+      "adapter": "javascriptinfo"
     }
   ],
   "discovery": [

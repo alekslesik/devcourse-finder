@@ -174,7 +174,7 @@ func TestCheckedInConfigurationAndTemplates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(config.Sources) != 2 {
+	if len(config.Sources) != 3 {
 		t.Fatal("unexpected initial source coverage")
 	}
 	config.Sources[0].RemoteID = 58852
