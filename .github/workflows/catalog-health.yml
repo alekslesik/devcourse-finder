@@ -24,20 +24,11 @@ jobs:
           set -eu
           cd /srv/devcourse-finder
           df -h /
-          for f in /var/lib/devcourse-backup/last-success.json /etc/devcourse-backup/config.json /var/log/devcourse-backup.log; do stat -c '%n %y' "$f" || true; done
-          grep -rhoE '[a-zA-Z0-9/._-]*(backup|dump)[a-zA-Z0-9/._-]*\.sh' /etc/cron* /var/spool/cron /etc/systemd/system 2>/dev/null |sort -u
-          find backups -maxdepth 1 -regextype posix-extended -regex '.*/devcourse-[0-9]{8}T[0-9]{6}Z.dump' -printf '%f %s\n'|sort
-          docker ps -a --filter label=com.docker.compose.service=db --format '{{.Status}}'
-          if test -f /etc/devcourse-backup/config.json; then
-           export PATH=/opt/devcourse-backup/bin:$PATH RCLONE_CONFIG=/etc/devcourse-backup/rclone.conf RESTIC_PASSWORD_FILE=/etc/devcourse-backup/password
-           export RESTIC_REPOSITORY=$(python3 -c 'import json; print(json.load(open("/etc/devcourse-backup/config.json"))["repository"])')
-           timeout 40 restic --no-cache --no-lock snapshots --tag devcourse-full-v1 --json 2>/dev/null |python3 -c 'import sys,json; a=json.load(sys.stdin);print("remote",len(a),sorted(i["time"][:10] for i in a)[-3:])' || echo unavailable
-          fi
-          REMOTE
-          grep -rlE 'pg_dump|devcourse-.*dump|backup-database' /etc/cron* /var/spool/cron /etc/systemd/system /usr/local/sbin /usr/local/bin --exclude='*.so' 2>/dev/null|head -20
-          systemctl list-timers --all --no-legend |grep -Ei 'devcourse|backup'|awk '{print $(NF-1),$NF}'
-          db=$(docker ps -q --filter label=com.docker.compose.project=devcourse-finder --filter label=com.docker.compose.service=db)
+          db=$(docker ps -q --filter label=com.docker.compose.service=db)
           test -n "$db"
+          docker inspect -f "{{.Name}} {{.Config.Image}}" "$db"
+          test "$(docker inspect -f "{{.Config.Image}}" "$db")" != ""
+          grep -rlE "pg_dump|devcourse-.*dump|backup-database" /etc/cron* /var/spool/cron /etc/systemd/system /usr/local/sbin /usr/local/bin /opt --include="*.sh" 2>/dev/null | head -20
           for d in 16 17; do
            f=backups/devcourse-202612${d}T001500Z.dump
            docker exec -i "$db" pg_restore --list < "$f" >/dev/null && echo "TOC OK $d"
