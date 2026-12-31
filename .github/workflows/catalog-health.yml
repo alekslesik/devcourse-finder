@@ -1,0 +1,30 @@
+name: Inventory local release and daily backups
+on:
+  push:
+    branches: [diagnose/catalog-503]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: which sshpass || sudo apt-get install -y sshpass
+      - env:
+          SSHPASS: ${{ secrets.VDS_PASS }}
+          HOST: ${{ vars.VDS_HOST || '82.40.38.106' }}
+          USERNAME: ${{ vars.VDS_USER || 'root' }}
+        run: |
+          [[ "$HOST" =~ ^[a-zA-Z0-9.-]+$ && "$USERNAME" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          sshpass -e ssh -T -o StrictHostKeyChecking=yes -o UserKnownHostsFile=.github/vds_known_hosts -o ConnectTimeout=15 "$USERNAME@$HOST" bash -s <<'REMOTE'
+          set -eu
+          cd /srv/devcourse-finder
+          df -h /
+          find backups -maxdepth 1 -type f \( -name 'before-v*.dump' -o -name 'before-v*.pg17.tar.gz' -o -name 'devcourse-*.dump' \) -printf '%f %s\n'|sort
+          du -sh backups
+          docker exec devcourse-finder-api-1 wget -qO- http://127.0.0.1:8080/health/ready
+          REMOTE
