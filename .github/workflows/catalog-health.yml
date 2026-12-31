@@ -23,9 +23,13 @@ jobs:
           sshpass -e ssh -T -o StrictHostKeyChecking=yes -o UserKnownHostsFile=.github/vds_known_hosts -o ConnectTimeout=15 "$USERNAME@$HOST" bash -s <<'REMOTE'
           set -eu
           cd /srv/devcourse-finder
-          dc() { docker compose -f compose.yaml -f compose.production.yaml "$@"; }
+          dc() { docker compose -p devcourse-finder --env-file .env -f current/compose.yaml -f current/compose.production.yaml "$@"; }
           df -h / /srv /var/lib/docker
           df -i /
+          findmnt -no FSTYPE /
+          vgs --noheadings -o vg_free || true
+          docker system df || true
+          du -sh backups releases /var/log || true
           dc ps -a --format '{{.Service}} {{.Status}}'
           for svc in api db; do
             echo "$svc"
