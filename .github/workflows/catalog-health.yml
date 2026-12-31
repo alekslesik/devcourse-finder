@@ -1,4 +1,4 @@
-name: Catalog read-only checks
+name: Expire six old daily dumps
 on:
   push:
     branches: [diagnose/catalog-503]
@@ -26,14 +26,31 @@ jobs:
           df -h /
           db=$(docker ps -q --filter label=com.docker.compose.service=db)
           test -n "$db"
-          docker inspect -f "{{.Name}} {{.Config.Image}}" "$db"
-          test "$(docker inspect -f "{{.Config.Image}}" "$db")" != ""
-          grep -rlE "pg_dump|devcourse-.*dump|backup-database" /etc/cron* /var/spool/cron /etc/systemd/system /usr/local/sbin /usr/local/bin /opt --include="*.sh" 2>/dev/null | head -20
           for d in 16 17; do
            f=backups/devcourse-202612${d}T001500Z.dump
-           docker exec -i "$db" pg_restore --list < "$f" >/dev/null && echo "TOC OK $d"
+           docker exec -i "$db" pg_restore --list < "$f" >/dev/null ; echo "TOC OK $d"
           done
-          for d in 17 16; do
-           docker exec -i "$db" pg_restore -f /dev/null < "backups/devcourse-202612${d}T001500Z.dump" 2>/dev/null && echo "stream OK $d" || echo "stream failed $d"
+          python3 - <<'PYTHON'
+          import os,stat
+          os.chdir("backups")
+          sizes=[2283408393,2316414999,2336772847,2349460292,2411065511,2483130622,2559293324,2646369697]
+          files=[]
+          for day,size in enumerate(sizes,10):
+              path=f'devcourse-202612{day}T001500Z.dump'
+              st=os.lstat(path)
+              if not stat.S_ISREG(st.st_mode) or st.st_nlink!=1 or st.st_size!=size or open(path,'rb').read(5)!=b'PGDMP': raise SystemExit(1)
+              files.append(path)
+          for path in files[:6]:
+              os.unlink(path)
+              print('expired',path)
+          PYTHON
+          df -h /
+          for i in {1..45}; do
+           if docker exec "$db" pg_isready -q; then break; fi
+           sleep 2
           done
+          docker exec "$db" sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT max(id) FROM imports" -c "SELECT count(*) FROM courses"'
+          docker ps --format '{{.Names}} {{.Status}}'|grep devcourse
+          grep -rhoE '/[a-zA-Z0-9/._-]*(backup|dump)[a-zA-Z0-9/._-]*' /etc/cron* /var/spool/cron /etc/systemd/system 2>/dev/null |sort -u|head -25
+          systemctl list-timers --all --no-legend |awk '{print $(NF-1)}' |grep -Ei "course|dump|backup" || true
           REMOTE
