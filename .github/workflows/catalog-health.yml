@@ -24,19 +24,13 @@ jobs:
           set -eu
           cd /srv/devcourse-finder
           df -h /
-          cd backups
-          python3 - <<'PYTHON'
-          import os,datetime,collections
-          totals=collections.Counter()
-          for root,dirs,files in os.walk("."):
-              for name in files:
-                  st=os.lstat(os.path.join(root,name))
-                  kind=("partial" if name.endswith(".partial") else "release" if name.startswith("before-v") else "daily" if name.startswith("devcourse-") else "other")
-                  fmt=next((x for x in ("pg17.tar.gz","dump","tar.gz","gz","age") if name.endswith("."+x)),"unknown")
-                  size=st.st_blocks*512
-                  totals[kind,fmt]+=size
-                  if size>100*1024**2:
-                      print(datetime.datetime.fromtimestamp(st.st_mtime,datetime.timezone.utc).date(),kind,fmt,round(size/1024**2),"MiB")
-          for k,v in totals.items(): print("total",k,round(v/1024**2),"MiB")
-          PYTHON
+          for f in /var/lib/devcourse-backup/last-success.json /etc/devcourse-backup/config.json /var/log/devcourse-backup.log; do stat -c '%n %y' "$f" || true; done
+          grep -rhoE '[a-zA-Z0-9/._-]*(backup|dump)[a-zA-Z0-9/._-]*\.sh' /etc/cron* /var/spool/cron /etc/systemd/system 2>/dev/null |sort -u
+          find backups -maxdepth 1 -regextype posix-extended -regex '.*/devcourse-[0-9]{8}T[0-9]{6}Z.dump' -printf '%f %s\n'|sort
+          docker ps -a --filter label=com.docker.compose.service=db --format '{{.Status}}'
+          if test -f /etc/devcourse-backup/config.json; then
+           export PATH=/opt/devcourse-backup/bin:$PATH RCLONE_CONFIG=/etc/devcourse-backup/rclone.conf RESTIC_PASSWORD_FILE=/etc/devcourse-backup/password
+           export RESTIC_REPOSITORY=$(python3 -c 'import json; print(json.load(open("/etc/devcourse-backup/config.json"))["repository"])')
+           timeout 40 restic --no-cache --no-lock snapshots --tag devcourse-full-v1 --json 2>/dev/null |python3 -c 'import sys,json; a=json.load(sys.stdin);print("remote",len(a),sorted(i["time"][:10] for i in a)[-3:])' || echo unavailable
+          fi
           REMOTE
