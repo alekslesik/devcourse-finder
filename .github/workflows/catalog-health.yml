@@ -1,4 +1,4 @@
-name: Keep two validated local daily dumps after successful backups
+name: Keep two verified daily backups
 on:
   push:
     branches: [diagnose/catalog-503]
@@ -24,13 +24,6 @@ jobs:
           set -eu
           cd /srv/devcourse-finder
           df -h /
-          docker ps --format '{{.Names}} {{.Status}}' |grep devcourse
-          grep -E '^(find |.*-mtime |.*-mmin |.*tail -|.*KEEP=|.*RETENTION=)' /usr/local/bin/devcourse-backup | grep -viE 'pass|secret|token' |cut -c1-200 || true
-          sha256sum /usr/local/bin/devcourse-backup
-          systemctl show devcourse-backup.service -p Result -p Type
-          systemctl show devcourse-backup.timer -p NextElapseUSecRealtime
-          docker exec devcourse-finder-api-1 wget -qO- http://127.0.0.1:8080/health/ready
-          REMOTE
           target=/usr/local/bin/devcourse-backup
           echo "ee6ee4fa852dfc22ca7b1adf79f5151dc69f9be4d8ebf350fd4f4d6f1f05c976  $target" | sha256sum -c -
           test ! -L "$target"
