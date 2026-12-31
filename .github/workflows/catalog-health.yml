@@ -23,23 +23,20 @@ jobs:
           sshpass -e ssh -T -o StrictHostKeyChecking=yes -o UserKnownHostsFile=.github/vds_known_hosts -o ConnectTimeout=15 "$USERNAME@$HOST" bash -s <<'REMOTE'
           set -eu
           cd /srv/devcourse-finder
-          dc() { docker compose -p devcourse-finder --env-file .env -f current/compose.yaml -f current/compose.production.yaml "$@"; }
-          df -h / /srv /var/lib/docker
-          df -i /
-          findmnt -no FSTYPE /
-          vgs --noheadings -o vg_free || true
-          docker system df || true
-          du -sh backups releases /var/log || true
-          dc ps -a --format '{{.Service}} {{.Status}}'
-          for svc in api db; do
-            echo "$svc"
-            dc logs --no-color --tail 3000 "$svc" 2>&1 | grep -Eio 'catalog load failed|no space left on device|too many clients|remaining connection slots|out of memory|could not (write|extend|open|resize|read)|SQLSTATE [0-9A-Z]{5}|deadlock detected|statement timeout|password authentication failed|database system is in recovery mode|FATAL|PANIC|ERROR' | sort | uniq -c
-          done
-          dc exec -T api wget -qO- http://127.0.0.1:8080/health/ready || echo unavailable
-          dc exec -T db sh -c 'PGOPTIONS="-c default_transaction_read_only=on -c statement_timeout=5000" psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
-          SHOW max_connections;
-          SELECT state,wait_event_type,count(*) FROM pg_stat_activity GROUP BY 1,2;
-          SELECT max(id) FROM imports;
-          SELECT count(*) FROM courses;
-          SQL
+          df -h /
+          cd backups
+          python3 - <<'PYTHON'
+          import os,datetime,collections
+          totals=collections.Counter()
+          for root,dirs,files in os.walk("."):
+              for name in files:
+                  st=os.lstat(os.path.join(root,name))
+                  kind=("partial" if name.endswith(".partial") else "release" if name.startswith("before-v") else "daily" if name.startswith("devcourse-") else "other")
+                  fmt=next((x for x in ("pg17.tar.gz","dump","tar.gz","gz","age") if name.endswith("."+x)),"unknown")
+                  size=st.st_blocks*512
+                  totals[kind,fmt]+=size
+                  if size>100*1024**2:
+                      print(datetime.datetime.fromtimestamp(st.st_mtime,datetime.timezone.utc).date(),kind,fmt,round(size/1024**2),"MiB")
+          for k,v in totals.items(): print("total",k,round(v/1024**2),"MiB")
+          PYTHON
           REMOTE
