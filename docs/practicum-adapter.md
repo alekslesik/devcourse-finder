@@ -17,7 +17,7 @@ Each candidate requires four independent anonymous GET responses on
    HTML-supplied URLs are compared, never followed. SEO prices and availability
    are not used; recorded SEO prices can be expired monthly payment figures.
 2. `/api/v2/professions-by-slugs/?slugs=<slug>` must return exactly one matching
-   profession, a valid ID, a base/plus full-program tariff, explicit purchase and
+   profession, a valid ID, an approved full-program tariff, explicit purchase and
    visibility flags, RUB base price and a matching landing path if supplied.
    Demand-test pages and interactive textbooks are rejected.
 3. `/api/v3/professions/prices/?slugs=<slug>` must bind the same slug to a RUB
@@ -58,8 +58,8 @@ Java tariff. The landing fixture is a reduced authentic Python page; other-langu
 parser tests explicitly substitute its identity to exercise the contract. Those
 substitutions are not claimed as successful live page verification.
 
-A canonical landing can publish its base offer and up to two plus offers. The
-site-wide `prices-config` map is insufficient: each plus SKU needs one real DOM
+A canonical landing can publish its base offer and up to two additional offers. The
+site-wide `prices-config` map is insufficient: each child SKU needs one real DOM
 `common-flow-card__wrapper` with its ID and exactly one official `/profile/<sku>/`
 link inside that wrapper. Escaped framework copies are ignored. Each tariff has
 independent profession, RUB full-payment and cohort GETs. Profession landing paths,
@@ -67,15 +67,15 @@ when present, must match the parent canonical; language must match the base cour
 No synthetic course URL or redirected landing establishes identity.
 
 Normalized queue envelopes retain the parent and individual tariff facts or fixed
-failure codes. A failed plus read leaves its previous offer unchanged and clears
+failure codes. A failed child read leaves its previous offer unchanged and clears
 only that tariff's anomaly confirmation. Partial tariff failures/protection keep the parent on its 12-hour refresh schedule; they do not impose a seven-day hold on healthy siblings. Base verification failure resets all
 parent confirmations. Both cases retain the public catalog and allow later retries.
 Offer leases are capped at 26 hours and by actual payment/discount deadlines.
 Missing tariffs are retained, rather than silently deleted or refreshed.
 
-Existing base profession/product and operator IDs remain protected. Plus bindings
+Existing base profession/product and operator IDs remain protected. Child bindings
 persist SKU, profession UUID, billable product UUID and offer ID in nullable
-`catalog_identities.practicum_tariffs`. Changes to one plus identity protect that
+`catalog_identities.practicum_tariffs`. Changes to one child identity protect that
 one tariff while verified siblings can refresh. Operator-added offers remain
 untouched; an unbound offer-ID collision cannot be adopted. Price and enrollment
 anomalies use independent per-SKU confirmation keys. Catalog updates, binding
@@ -144,8 +144,38 @@ The anonymous React profession response checked on 2026-10-11 returned
 `duration: 3` with both explicit catalog-duration fields null.
 
 Duration is stored per offer as optional `duration_months`, including independently
-verified plus SKUs. Refresh updates the matched offer; operator-only tariffs stay
+verified child SKUs. Refresh updates the matched offer; operator-only tariffs stay
 untouched. Months are displayed as months in cards, details and comparison;
 average-month conversion is used only for duration sorting. Existing weekly
 records continue to use `weeks`. After deploying this version, a successful
 catalog collection/publication is needed to populate existing Practicum offers.
+
+
+## Advanced Go verification, 2027-01-01 (QA-003)
+
+The public detail API returned one offer with a verified total and a legacy
+unknown-price label from the seed catalog. Exact price refresh previously
+retained that label. Only the exact placeholder is replaced on confirmation.
+Custom names remain protected.
+
+Separately, the [tariff cards](https://practicum.yandex.ru/go-advanced/) and
+anonymous profession and price endpoints above identified three products.
+The parent is a plus product. Only this parent admits the two named exceptions
+to the usual child rule (a `-plus` slug with tier `plus`).
+
+| Slug | Tier | Full RUB | Months |
+| --- | --- | ---: | ---: |
+| go-advanced | plus | 160500 | 6 |
+| go-advanced-ext | max | 186500 | 8 |
+| go-advanced-ops | base | 57500 | 2 |
+
+The reduced test fixtures preserve official names, IDs, durations and payments.
+Descriptions and markup are shortened and test cohort dates move with the clock.
+No public Go listing or seed entry separately exposed these child courses.
+Before rollout check the operator snapshot and catalog identities for both
+child slugs and their profession/product IDs, including unpublished records.
+Stop on conflicting ownership. Let normal collection and publication refresh
+the parent twice. Verify one search result, three stable offer IDs in detail,
+the same totals and durations as the current official cards, and no duplicate
+after the second run. Unfiltered search selects the cheapest open offer.
+Selecting `yandex-go-advanced-course` must retain the six-month option.

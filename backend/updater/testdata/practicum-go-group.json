@@ -1,0 +1,164 @@
+{
+  "go-advanced": {
+    "profession": [
+      {
+        "id": "9663b609-0da2-47e0-94ef-1675ecf03c0f",
+        "slug": "go-advanced",
+        "name": "Продвинутый Go-разработчик",
+        "price": 160500,
+        "currency": "RUB",
+        "description": "Программирование на Go и разработка приложений",
+        "landing_path": "",
+        "duration": 6,
+        "catalog_duration_unit": null,
+        "catalog_duration_amount": null,
+        "type": "default",
+        "able_to_purchase": true,
+        "hidden_type": null,
+        "is_demand_test": false,
+        "tariff": "plus",
+        "is_interactive_textbook": false
+      }
+    ],
+    "prices": {
+      "go-advanced": {
+        "RUB": {
+          "profession_product_id": "9663b609-0da2-47e0-94ef-1675ecf03c0f",
+          "profession_is_regular_charge": false,
+          "profession_price": 160500,
+          "profession_final_price": 160500,
+          "profession_partial_price": 29600,
+          "bank_installment_price": 0,
+          "percent_discount": 0,
+          "total_absolute_discount": 0,
+          "absolute_promocode_discount": 0,
+          "discount_2035": 0,
+          "checklist_discount": 0,
+          "discount_deadline": null,
+          "promo_tariff": {},
+          "promocode": {},
+          "certificates": []
+        }
+      }
+    },
+    "squads": [
+      {
+        "id": 27165,
+        "squad_number": 64,
+        "date_begin": "2027-01-20T00:00:00Z",
+        "payment_deadline": "2027-01-06T00:00:00",
+        "subscriptions_num": 1,
+        "subscriptions_limit": 500,
+        "name": "go-advanced_cohort_64"
+      }
+    ]
+  },
+  "go-advanced-ext": {
+    "profession": [
+      {
+        "id": "2ae29f28-946c-43a9-be2a-2285beedc487",
+        "slug": "go-advanced-ext",
+        "name": "Продвинутый Go-разработчик + инфраструктура и продакшн",
+        "price": 186500,
+        "currency": "RUB",
+        "description": "Программирование на Go и разработка приложений",
+        "landing_path": "/go-advanced/",
+        "duration": 8,
+        "catalog_duration_unit": null,
+        "catalog_duration_amount": null,
+        "type": "default",
+        "able_to_purchase": true,
+        "hidden_type": null,
+        "is_demand_test": false,
+        "tariff": "max",
+        "is_interactive_textbook": false
+      }
+    ],
+    "prices": {
+      "go-advanced-ext": {
+        "RUB": {
+          "profession_product_id": "5be772b7-f7a7-4a78-843b-b2d270f4c4b1",
+          "profession_is_regular_charge": false,
+          "profession_price": 186500,
+          "profession_final_price": 186500,
+          "profession_partial_price": 26600,
+          "bank_installment_price": 0,
+          "percent_discount": 0,
+          "total_absolute_discount": 0,
+          "absolute_promocode_discount": 0,
+          "discount_2035": 0,
+          "checklist_discount": 0,
+          "discount_deadline": null,
+          "promo_tariff": {},
+          "promocode": {},
+          "certificates": []
+        }
+      }
+    },
+    "squads": [
+      {
+        "id": 27168,
+        "squad_number": 64,
+        "date_begin": "2027-01-20T00:00:00Z",
+        "payment_deadline": "2027-01-06T00:00:00",
+        "subscriptions_num": 6,
+        "subscriptions_limit": 500,
+        "name": "go-advanced-ext_cohort_64"
+      }
+    ]
+  },
+  "go-advanced-ops": {
+    "profession": [
+      {
+        "id": "777ac247-8ae8-435d-9af0-94f79f5247ec",
+        "slug": "go-advanced-ops",
+        "name": "Инфраструктура и продакшн на Go",
+        "price": 57500,
+        "currency": "RUB",
+        "description": "Программирование на Go и разработка приложений",
+        "landing_path": "/go-advanced/",
+        "duration": 2,
+        "catalog_duration_unit": null,
+        "catalog_duration_amount": null,
+        "type": "default",
+        "able_to_purchase": true,
+        "hidden_type": null,
+        "is_demand_test": false,
+        "tariff": "base",
+        "is_interactive_textbook": false
+      }
+    ],
+    "prices": {
+      "go-advanced-ops": {
+        "RUB": {
+          "profession_product_id": "329be6d8-5e89-41dd-970f-d977acaf657d",
+          "profession_is_regular_charge": false,
+          "profession_price": 57500,
+          "profession_final_price": 57500,
+          "profession_partial_price": 29700,
+          "bank_installment_price": 0,
+          "percent_discount": 0,
+          "total_absolute_discount": 0,
+          "absolute_promocode_discount": 0,
+          "discount_2035": 0,
+          "checklist_discount": 0,
+          "discount_deadline": null,
+          "promo_tariff": {},
+          "promocode": {},
+          "certificates": []
+        }
+      }
+    },
+    "squads": [
+      {
+        "id": 23378,
+        "squad_number": 58,
+        "date_begin": "2027-01-20T00:00:00Z",
+        "payment_deadline": "2027-01-06T00:00:00",
+        "subscriptions_num": 0,
+        "subscriptions_limit": 500,
+        "name": "go-advanced-ops_cohort_58"
+      }
+    ]
+  }
+}

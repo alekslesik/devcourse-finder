@@ -177,13 +177,13 @@ func collectPracticumTariffRecord(page, profession, prices, squads []byte, c Can
 		return empty, o, rejection("invalid_practicum_payload")
 	}
 	p := programs[0]
-	if slug != c.ExternalID && (p.Tariff != "plus" || !boundPracticumTariff(page, c, slug)) {
+	if slug != c.ExternalID && (p.Tariff != practicumChildTier(c.ExternalID, slug) || !boundPracticumTariff(page, c, slug)) {
 		return empty, o, rejection("identity_mismatch")
 	}
 	if p.Slug != slug || !productUUID.MatchString(p.ID) || (p.LandingPath != "" && !matchingURL(practicumOrigin+p.LandingPath, c.URL)) {
 		return empty, o, rejection("identity_mismatch")
 	}
-	if p.Currency != "RUB" || p.Type != "default" || p.AbleToPurchase == nil || !emptyJSON(p.HiddenType, "null") || p.DemandTest == nil || *p.DemandTest || p.Interactive == nil || *p.Interactive || (p.Tariff != "base" && p.Tariff != "plus") {
+	if p.Currency != "RUB" || p.Type != "default" || p.AbleToPurchase == nil || !emptyJSON(p.HiddenType, "null") || p.DemandTest == nil || *p.DemandTest || p.Interactive == nil || *p.Interactive || (slug == c.ExternalID && p.Tariff != "base" && p.Tariff != "plus") {
 		return empty, o, rejection("invalid_practicum_payload")
 	}
 	var pricing map[string]map[string]practicumPrice
@@ -264,7 +264,9 @@ func collectPracticumTariffRecord(page, profession, prices, squads []byte, c Can
 	o.ProductID = price.ProductID
 	o.ProfessionID = p.ID
 	record, err := normalizedRecord(c, p.Name, p.Description, providerNames[c.Adapter], o, now)
-	if err == nil && p.Tariff == "plus" {
+	if err == nil && c.ExternalID == "go-advanced" {
+		record.Offers[0].Name = record.Title
+	} else if err == nil && p.Tariff == "plus" {
 		record.Offers[0].Name = "Расширенная программа"
 	}
 	return record, o, err

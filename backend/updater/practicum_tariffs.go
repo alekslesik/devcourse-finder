@@ -15,7 +15,7 @@ import (
 	"golang.org/x/net/html"
 )
 
-// A parent landing has at most a base program and two explicitly displayed plus
+// A parent landing has at most a base program and two explicitly displayed child
 // programs. Failed tariffs carry only a fixed failure code, never source content.
 type PracticumTariff struct {
 	DurationObserved bool       `json:"duration_observed,omitempty"`
@@ -34,8 +34,24 @@ type practicumTariffBinding struct {
 	OfferID      string `json:"offer_id"`
 }
 
+// These two products share the parent landing but use different API tiers.
+func practicumChildTier(parent, slug string) string {
+	if parent == "go-advanced" {
+		switch slug {
+		case "go-advanced-ext":
+			return "max"
+		case "go-advanced-ops":
+			return "base"
+		}
+	}
+	if strings.HasSuffix(slug, "-plus") {
+		return "plus"
+	}
+	return ""
+}
+
 func boundPracticumTariff(page []byte, c Candidate, slug string) bool {
-	if !slugPattern.MatchString(slug) || !strings.HasSuffix(slug, "-plus") || practicumTariffPage(page, c, slug) != nil {
+	if !slugPattern.MatchString(slug) || practicumChildTier(c.ExternalID, slug) == "" || practicumTariffPage(page, c, slug) != nil {
 		return false
 	}
 	root, err := html.Parse(bytes.NewReader(page))
@@ -186,7 +202,7 @@ func validPracticumGroup(e QueuedObservation) bool {
 	professions := map[string]bool{}
 	i := 0
 	for j, t := range o.PracticumTariffs {
-		if !slugPattern.MatchString(t.Slug) || seen[t.Slug] || j == 0 && t.Slug != e.Candidate.ExternalID || j > 0 && !strings.HasSuffix(t.Slug, "-plus") {
+		if !slugPattern.MatchString(t.Slug) || seen[t.Slug] || j == 0 && t.Slug != e.Candidate.ExternalID || j > 0 && practicumChildTier(e.Candidate.ExternalID, t.Slug) == "" {
 			return false
 		}
 		seen[t.Slug] = true
@@ -335,7 +351,8 @@ func mergePracticumGroup(ctx context.Context, tx pgx.Tx, old []catalog.Course, c
 			collision := false
 			for _, x := range old {
 				for _, offer := range x.Offers {
-					if offer.ID == offerID {
+					if offer.ID == offerID || c.ExternalID == "go-advanced" &&
+						(x.ID == "yandex-"+t.Slug || offer.Name == incoming.Name && x.Provider == current.Provider) {
 						collision = true
 					}
 				}

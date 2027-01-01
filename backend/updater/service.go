@@ -287,6 +287,9 @@ func merge(ctx context.Context, tx pgx.Tx, old []catalog.Course, template catalo
 		return nil, err
 	}
 	if o.Price != nil {
+		if current.Name == "Полная программа — стоимость уточняется" && template.Offers[0].Name != "" {
+			current.Name = template.Offers[0].Name
+		}
 		current.Price = o.Price
 		current.PriceKind = "exact"
 		current.Free = *o.Price == 0
