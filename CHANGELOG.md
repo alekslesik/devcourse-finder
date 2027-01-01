@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.51.5] - 2027-01-01
+
+- Exclude Go idioms and go-to-market from language detection, correct stale price labels and collect all three verified Advanced Go tariffs from Practicum.
+
 ## [0.51.4] - 2026-12-31
 
 - Refresh the free JavaScript.ru textbook and recognize full free PurpleSchool courses alongside optional token packages.

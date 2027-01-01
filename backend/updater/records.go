@@ -74,7 +74,13 @@ func courseLanguage(title, summary string) string {
 	}
 	return language
 }
+
+// Remove only non-language uses before matching Go. Keep later Go/Golang
+// evidence and leave other languages' title precedence unchanged.
+var unrelatedGo = regexp.MustCompile(`(?i)\bgo(?:[\s‐‑–—-]+to[\s‐‑–—-]+market\b|\s+through\b|\s+back(?:\s|[.,!?]|$))`)
+
 func programmingLanguage(title, summary string) string {
+	title = unrelatedGo.ReplaceAllString(title, " ")
 	matched := []string{}
 	for language, pattern := range languageWords {
 		if pattern.MatchString(title) {
@@ -87,6 +93,7 @@ func programmingLanguage(title, summary string) string {
 	if len(matched) > 1 {
 		return ""
 	}
+	summary = unrelatedGo.ReplaceAllString(summary, " ")
 	for language, pattern := range languageWords {
 		if pattern.MatchString(summary) {
 			matched = append(matched, language)
