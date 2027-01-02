@@ -1,4 +1,5 @@
 # Full encrypted backups and recovery
+See [the migration runbook](MIGRATION.md) for pinned one-command recovery.
 
 These scripts target the deployed Debian 13 host, Docker Compose application
 `devcourse-finder`, PostgreSQL 17, and the separate Caddy project

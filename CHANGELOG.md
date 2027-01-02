@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.51.5] - 2027-01-02
+
+- Add a snapshot-pinned disaster recovery entry point, migration runbook and encrypted PostgreSQL smoke test.
+
 ## [0.51.4] - 2026-12-31
 
 - Refresh the free JavaScript.ru textbook and recognize full free PurpleSchool courses alongside optional token packages.
