@@ -179,3 +179,26 @@ the parent twice. Verify one search result, three stable offer IDs in detail,
 the same totals and durations as the current official cards, and no duplicate
 after the second run. Unfiltered search selects the cheapest open offer.
 Selecting `yandex-go-advanced-course` must retain the six-month option.
+
+## Middle Java (QA-004)
+
+Checked 2027-01-02 at 05:06 UTC using the [landing](https://practicum.yandex.ru/middle-java/)
+and the anonymous profession, price and squad endpoints above. The two child
+professions both identify /middle-java/ as their landing. Each has a distinct
+profession and product UUID (see the reduced practicum-java-group fixture).
+Use the non-recurring RUB profession_final_price, never the initial HTML
+amount or profession_partial_price.
+
+| SKU | API tier | Full RUB | Months | Existing course offer ID after refresh |
+| --- | --- | ---: | ---: | --- |
+| middle-java | base | 160500 | 5 | yandex-java-middle-course |
+| middle-java-pro | plus | 184500 | 6 | yandex-java-middle-middle-java-pro |
+| middle-java-max | max | 210500 | 7 | yandex-java-middle-middle-java-max |
+
+The public Java search including closed enrollment returned 148 results and
+one Middle Java course. The seed contains only the parent. Unpublished records
+are outside public search. Check operator records before rollout. On first
+binding, a conflicting Yandex SKU, profession or product identity protects the
+child even if the other course is unpublished. Investigate protected offers
+without removing records. After normal refresh, verify the three IDs above
+via /courses/yandex-java-middle?offer=<id> and repeat after the next refresh.

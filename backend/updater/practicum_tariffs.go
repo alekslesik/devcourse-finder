@@ -34,8 +34,17 @@ type practicumTariffBinding struct {
 	OfferID      string `json:"offer_id"`
 }
 
-// These two products share the parent landing but use different API tiers.
+// Explicit sibling products share the parent landing but use different API tiers.
 func practicumChildTier(parent, slug string) string {
+	if parent == "middle-java" {
+		switch slug {
+		case "middle-java-pro":
+			return "plus"
+		case "middle-java-max":
+			return "max"
+		}
+		return ""
+	}
 	if parent == "go-advanced" {
 		switch slug {
 		case "go-advanced-ext":
@@ -349,10 +358,26 @@ func mergePracticumGroup(ctx context.Context, tx pgx.Tx, old []catalog.Course, c
 		incoming.PriceCheckedAt = now
 		if !exists {
 			collision := false
+			if c.ExternalID == "middle-java" {
+				// Include unpublished identities and existing child bindings on other landings.
+				err = tx.QueryRow(ctx, `SELECT EXISTS (
+                    SELECT 1 FROM catalog_identities i WHERE adapter='yandex'
+                    AND (external_id=$1 OR product_id=$2 OR profession_id=$3
+                        OR EXISTS (SELECT 1 FROM jsonb_each(i.practicum_tariffs) b
+                            WHERE b.key=$1 OR b.value->>'product_id'=$2 OR b.value->>'profession_id'=$3))
+                )`, t.Slug, t.ProductID, t.ProfessionID).Scan(&collision)
+				if err != nil {
+					return nil, err
+				}
+			}
 			for _, x := range old {
+				if c.ExternalID == "middle-java" && middleJavaConflict(x, current.Provider, t.Slug, incoming.Name) {
+					collision = true
+				}
 				for _, offer := range x.Offers {
-					if offer.ID == offerID || c.ExternalID == "go-advanced" &&
-						(x.ID == "yandex-"+t.Slug || offer.Name == incoming.Name && x.Provider == current.Provider) {
+					sameName := x.Provider == current.Provider && offer.Name == incoming.Name
+					if offer.ID == offerID ||
+						c.ExternalID == "go-advanced" && (x.ID == "yandex-"+t.Slug || sameName) {
 						collision = true
 					}
 				}
@@ -417,3 +442,22 @@ func mergePracticumGroup(ctx context.Context, tx pgx.Tx, old []catalog.Course, c
 }
 
 func sameOptionalInt(a, b *int) bool { return a == nil && b == nil || a != nil && b != nil && *a == *b }
+
+func middleJavaConflict(course catalog.Course, provider, slug, name string) bool {
+	if course.ID == "yandex-"+slug || course.Slug == "yandex-"+slug ||
+		strings.TrimRight(course.Source, "/") == practicumOrigin+"/"+slug {
+		return true
+	}
+	if course.Provider != provider {
+		return false
+	}
+	if course.Title == name {
+		return true
+	}
+	for _, o := range course.Offers {
+		if o.Name == name {
+			return true
+		}
+	}
+	return false
+}

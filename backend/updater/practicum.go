@@ -264,7 +264,7 @@ func collectPracticumTariffRecord(page, profession, prices, squads []byte, c Can
 	o.ProductID = price.ProductID
 	o.ProfessionID = p.ID
 	record, err := normalizedRecord(c, p.Name, p.Description, providerNames[c.Adapter], o, now)
-	if err == nil && c.ExternalID == "go-advanced" {
+	if err == nil && (c.ExternalID == "go-advanced" || c.ExternalID == "middle-java") {
 		record.Offers[0].Name = record.Title
 	} else if err == nil && p.Tariff == "plus" {
 		record.Offers[0].Name = "Расширенная программа"

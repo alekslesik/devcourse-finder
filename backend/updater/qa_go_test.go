@@ -43,12 +43,13 @@ func (labelRefreshTx) Exec(context.Context, string, ...any) (pgconn.CommandTag, 
 	return pgconn.CommandTag{}, nil
 }
 
-func TestAdvancedGoCatalog(t *testing.T) {
-	page, err := os.ReadFile("testdata/practicum-go-group.html")
+func verifiedGroup(t *testing.T, fixture, slug string) (catalog.Course, Observation) {
+	t.Helper()
+	page, err := os.ReadFile("testdata/practicum-" + fixture + "-group.html")
 	if err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile("testdata/practicum-go-group.json")
+	raw, err := os.ReadFile("testdata/practicum-" + fixture + "-group.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +72,7 @@ func TestAdvancedGoCatalog(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	c := Candidate{Adapter: "yandex", ExternalID: "go-advanced", URL: practicumOrigin + "/go-advanced", FeedID: "yandex-sitemap"}
+	c := Candidate{Adapter: "yandex", ExternalID: slug, URL: practicumOrigin + "/" + slug, FeedID: "yandex-sitemap"}
 	client := &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
 		data, ok := responses[r.URL.String()]
 		if !ok {
@@ -86,6 +87,11 @@ func TestAdvancedGoCatalog(t *testing.T) {
 	if !validPracticumGroup(QueuedObservation{Kind: "discovered", Candidate: c, Record: record, Observation: o, ObservedAt: record.CheckedAt}) {
 		t.Fatal("invalid queued group")
 	}
+	return record, o
+}
+
+func TestAdvancedGoCatalog(t *testing.T) {
+	record, o := verifiedGroup(t, "go", "go-advanced")
 	for i, want := range []struct {
 		name   string
 		months int
