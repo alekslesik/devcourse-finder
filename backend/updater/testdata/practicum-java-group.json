@@ -1,0 +1,164 @@
+{
+  "middle-java": {
+    "profession": [
+      {
+        "id": "3797ac15-b324-4b3b-bfe6-647d8afe48c7",
+        "slug": "middle-java",
+        "name": "Мидл Java-разработчик",
+        "price": 160500,
+        "currency": "RUB",
+        "description": "Мидл Java-разработчик",
+        "landing_path": "",
+        "duration": 5,
+        "catalog_duration_unit": null,
+        "catalog_duration_amount": null,
+        "type": "default",
+        "able_to_purchase": true,
+        "hidden_type": null,
+        "is_demand_test": false,
+        "tariff": "base",
+        "is_interactive_textbook": false
+      }
+    ],
+    "prices": {
+      "middle-java": {
+        "RUB": {
+          "profession_product_id": "7b298a2a-0b5a-4e48-9210-ca2950f7f97e",
+          "profession_is_regular_charge": false,
+          "profession_price": 160500,
+          "profession_final_price": 160500,
+          "profession_partial_price": 34800,
+          "bank_installment_price": 0,
+          "percent_discount": 0,
+          "total_absolute_discount": 0,
+          "absolute_promocode_discount": 0,
+          "discount_2035": 0,
+          "checklist_discount": 0,
+          "discount_deadline": null,
+          "promo_tariff": {},
+          "promocode": {},
+          "certificates": []
+        }
+      }
+    },
+    "squads": [
+      {
+        "id": 27135,
+        "squad_number": 25,
+        "date_begin": "2027-01-14T00:00:00Z",
+        "payment_deadline": "2027-01-13T00:00:00",
+        "subscriptions_num": 0,
+        "subscriptions_limit": 500,
+        "name": "middle-java_cohort_25_merge"
+      }
+    ]
+  },
+  "middle-java-pro": {
+    "profession": [
+      {
+        "id": "6b0ae460-847d-4490-9ab0-59636137435c",
+        "slug": "middle-java-pro",
+        "name": "Мидл Java-разработчик: расширенная версия",
+        "price": 184500,
+        "currency": "RUB",
+        "description": "Мидл Java-разработчик: расширенная версия",
+        "landing_path": "/middle-java/",
+        "duration": 6,
+        "catalog_duration_unit": null,
+        "catalog_duration_amount": null,
+        "type": "default",
+        "able_to_purchase": true,
+        "hidden_type": null,
+        "is_demand_test": false,
+        "tariff": "plus",
+        "is_interactive_textbook": false
+      }
+    ],
+    "prices": {
+      "middle-java-pro": {
+        "RUB": {
+          "profession_product_id": "0c14b087-78b6-4699-acc6-c216dc98fd16",
+          "profession_is_regular_charge": false,
+          "profession_price": 184500,
+          "profession_final_price": 184500,
+          "profession_partial_price": 33800,
+          "bank_installment_price": 0,
+          "percent_discount": 0,
+          "total_absolute_discount": 0,
+          "absolute_promocode_discount": 0,
+          "discount_2035": 0,
+          "checklist_discount": 0,
+          "discount_deadline": null,
+          "promo_tariff": {},
+          "promocode": {},
+          "certificates": []
+        }
+      }
+    },
+    "squads": [
+      {
+        "id": 27141,
+        "squad_number": 25,
+        "date_begin": "2027-01-14T00:00:00Z",
+        "payment_deadline": "2027-01-13T00:00:00",
+        "subscriptions_num": 2,
+        "subscriptions_limit": 500,
+        "name": "middle-java-pro_cohort_25_merge"
+      }
+    ]
+  },
+  "middle-java-max": {
+    "profession": [
+      {
+        "id": "7ee71421-a73d-4441-9548-d9ce8a7ccc62",
+        "slug": "middle-java-max",
+        "name": "Мидл Java-разработчик: максимальная версия",
+        "price": 210500,
+        "currency": "RUB",
+        "description": "Мидл Java-разработчик: максимальная версия",
+        "landing_path": "/middle-java/",
+        "duration": 7,
+        "catalog_duration_unit": null,
+        "catalog_duration_amount": null,
+        "type": "default",
+        "able_to_purchase": true,
+        "hidden_type": null,
+        "is_demand_test": false,
+        "tariff": "max",
+        "is_interactive_textbook": false
+      }
+    ],
+    "prices": {
+      "middle-java-max": {
+        "RUB": {
+          "profession_product_id": "30ff554b-87d2-4962-86f5-ac8d344a731d",
+          "profession_is_regular_charge": false,
+          "profession_price": 210500,
+          "profession_final_price": 210500,
+          "profession_partial_price": 33600,
+          "bank_installment_price": 0,
+          "percent_discount": 0,
+          "total_absolute_discount": 0,
+          "absolute_promocode_discount": 0,
+          "discount_2035": 0,
+          "checklist_discount": 0,
+          "discount_deadline": null,
+          "promo_tariff": {},
+          "promocode": {},
+          "certificates": []
+        }
+      }
+    },
+    "squads": [
+      {
+        "id": 27147,
+        "squad_number": 25,
+        "date_begin": "2027-01-14T00:00:00Z",
+        "payment_deadline": "2027-01-13T00:00:00",
+        "subscriptions_num": 2,
+        "subscriptions_limit": 500,
+        "name": "middle-java-max_cohort_25_merge"
+      }
+    ]
+  }
+}

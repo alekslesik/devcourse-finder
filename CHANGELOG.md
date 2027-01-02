@@ -3,6 +3,10 @@
 Every pull request increments `VERSION` and adds an entry here before merging.
 Merged pull requests receive the matching Git tag and GitHub Release.
 
+## [0.51.6] - 2027-01-02
+
+- Collect the verified extended and maximum Middle Java offers on the existing Yandex Practicum course with individual full prices and durations.
+
 ## [0.51.5] - 2027-01-01
 
 - Exclude Go idioms and go-to-market from language detection, correct stale price labels and collect all three verified Advanced Go tariffs from Practicum.
